@@ -1,2 +1,2 @@
 # ED-CITriage
-AI-enhanced complaint-Independent triage for emergency department
+Objective clinical indicators-based AI triage for emergency patients under resource constraints
