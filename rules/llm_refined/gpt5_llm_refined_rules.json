@@ -1,0 +1,278 @@
+{
+  "rule_set_name": "gpt5 LLM-refined supplementary rules",
+  "rule_set_version": "v1.0.0",
+  "created_from": "rule_set_gpt5(2).json",
+  "feature_language": "English aliases with original Chinese rules preserved in rule_zh",
+  "rules": [
+    {
+      "rule_id": "GPT5_L1_001",
+      "target_class": 1,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(consciousness == 3)",
+      "rule_zh": "(意识 = 3)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "昏迷为生命体征极危，需直接判定为1级；纠正预测过低。"
+    },
+    {
+      "rule_id": "GPT5_L1_002",
+      "target_class": 1,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(consciousness >= 2) and (respiration <= 12)",
+      "rule_zh": "(意识 ≥ 2) AND (呼吸 ≤ 12)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "意识障碍合并呼吸抑制提示衰竭风险；纠正预测过低。"
+    },
+    {
+      "rule_id": "GPT5_L1_003",
+      "target_class": 1,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(consciousness >= 2) and (spo2 <= 92)",
+      "rule_zh": "(意识 ≥ 2) AND (血氧饱和度 ≤ 92)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "意识差伴低氧为重症征象，应升至1级；纠正预测过低。"
+    },
+    {
+      "rule_id": "GPT5_L1_004",
+      "target_class": 1,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(spo2 <= 88)",
+      "rule_zh": "(血氧饱和度 ≤ 88)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "重度低氧血症本身即危及生命；纠正预测过低。"
+    },
+    {
+      "rule_id": "GPT5_L1_005",
+      "target_class": 1,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(sbp < 90)",
+      "rule_zh": "(收缩压 < 90)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "休克阈值，需最高级别处置；纠正预测过低。"
+    },
+    {
+      "rule_id": "GPT5_L1_006",
+      "target_class": 1,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(spo2 <= 92) and (respiration >= 24)",
+      "rule_zh": "(血氧饱和度 ≤ 92) AND (呼吸 ≥ 24)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "低氧合并呼吸窘迫提示呼吸衰竭；纠正预测过低。"
+    },
+    {
+      "rule_id": "GPT5_L1_007",
+      "target_class": 1,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(pulse >= 150) and (sbp <= 100)",
+      "rule_zh": "(脉搏 ≥ 150) AND (收缩压 ≤ 100)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "可为快速心律失常伴低灌注，需1级；纠正预测过低。"
+    },
+    {
+      "rule_id": "GPT5_L1_008",
+      "target_class": 1,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(respiration <= 8) and (consciousness >= 1)",
+      "rule_zh": "(呼吸 ≤ 8) AND (意识 ≥ 1)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "严重呼吸抑制并意识异常，窒息高危；纠正预测过低。"
+    },
+    {
+      "rule_id": "GPT5_L1_009",
+      "target_class": 1,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(consciousness == 0) and (spo2 >= 95) and (respiration >= 12) and (respiration <= 20) and (sbp >= 100) and (sbp <= 180) and (pulse >= 60) and (pulse <= 110) and (pain_score <= 3)",
+      "rule_zh": "(意识 = 0) AND (血氧饱和度 ≥ 95) AND (呼吸 ≥ 12) AND (呼吸 ≤ 20) AND (收缩压 ≥ 100) AND (收缩压 ≤ 180) AND (脉搏 ≥ 60) AND (脉搏 ≤ 110) AND (疼痛评分 ≤ 3)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "生命体征整体稳定，防止单项轻度异常被过度升级。"
+    },
+    {
+      "rule_id": "GPT5_L1_010",
+      "target_class": 1,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(consciousness == 0) and (spo2 >= 94) and (respiration >= 10) and (respiration <= 22) and (sbp >= 90) and (pulse < 120) and (temperature >= 36.0) and (temperature <= 38.0)",
+      "rule_zh": "(意识 = 0) AND (血氧饱和度 ≥ 94) AND (呼吸 ≥ 10) AND (呼吸 ≤ 22) AND (收缩压 ≥ 90) AND (脉搏 < 120) AND (体温 ≥ 36.0) AND (体温 ≤ 38.0)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "看似严重但总体平稳者不判为1级；阻止预测过高。"
+    },
+    {
+      "rule_id": "GPT5_L2_001",
+      "target_class": 2,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(consciousness == 3) and (sbp >= 90) and (spo2 >= 94) and (respiration >= 12) and (respiration <= 20)",
+      "rule_zh": "(意识 = 3) AND (收缩压 ≥ 90) AND (血氧饱和度 ≥ 94) AND (呼吸 ≥ 12) AND (呼吸 ≤ 20)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "单纯意识差但循环呼吸稳定，抑制过高"
+    },
+    {
+      "rule_id": "GPT5_L2_002",
+      "target_class": 2,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(sbp >= 80) and (sbp <= 90) and (consciousness <= 1) and (spo2 >= 95) and (respiration >= 12) and (respiration <= 20) and (pulse < 140)",
+      "rule_zh": "(收缩压 ≥ 80) AND (收缩压 ≤ 90) AND (意识 ≤ 1) AND (血氧饱和度 ≥ 95) AND (呼吸 ≥ 12) AND (呼吸 ≤ 20) AND (脉搏 < 140)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "轻度低压且警觉、氧合稳，抑制过高"
+    },
+    {
+      "rule_id": "GPT5_L2_003",
+      "target_class": 2,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(mews_score <= 3) and (consciousness <= 1) and (temperature <= 38.0) and (respiration >= 12) and (respiration <= 20) and (spo2 >= 95)",
+      "rule_zh": "(MEWS评分 ≤ 3) AND (意识 ≤ 1) AND (体温 ≤ 38.0) AND (呼吸 ≥ 12) AND (呼吸 ≤ 20) AND (血氧饱和度 ≥ 95)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "中度MEWS且无失代偿体征，抑制过高"
+    },
+    {
+      "rule_id": "GPT5_L2_004",
+      "target_class": 2,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(respiration <= 10) and (consciousness <= 1) and (spo2 >= 95) and (sbp >= 100)",
+      "rule_zh": "(呼吸 ≤ 10) AND (意识 ≤ 1) AND (血氧饱和度 ≥ 95) AND (收缩压 ≥ 100)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "孤立呼吸慢且氧合循环稳，抑制过高"
+    },
+    {
+      "rule_id": "GPT5_L2_005",
+      "target_class": 2,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(pulse >= 110) and (temperature >= 37.8) and (consciousness <= 1)",
+      "rule_zh": "(脉搏 ≥ 110) AND (体温 ≥ 37.8) AND (意识 ≤ 1)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "发热合并心动过速提示感染风险，捕捉过低"
+    },
+    {
+      "rule_id": "GPT5_L2_006",
+      "target_class": 2,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(age >= 65) and (respiration >= 22) and (consciousness <= 1)",
+      "rule_zh": "(年龄 ≥ 65) AND (呼吸 ≥ 22) AND (意识 ≤ 1)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "老年人呼吸增快预示恶化，捕捉过低"
+    },
+    {
+      "rule_id": "GPT5_L2_007",
+      "target_class": 2,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(spo2 >= 90) and (spo2 <= 94) and (consciousness <= 1)",
+      "rule_zh": "(血氧饱和度 ≥ 90) AND (血氧饱和度 ≤ 94) AND (意识 ≤ 1)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "轻中度低氧需提高警惕，捕捉过低"
+    },
+    {
+      "rule_id": "GPT5_L2_008",
+      "target_class": 2,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(spo2 >= 95) and (spo2 <= 96) and (pulse >= 105) and (respiration >= 18) and (consciousness <= 1)",
+      "rule_zh": "(血氧饱和度 ≥ 95) AND (血氧饱和度 ≤ 96) AND (脉搏 ≥ 105) AND (呼吸 ≥ 18) AND (意识 ≤ 1)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "临界氧合合并应激体征，捕捉过低"
+    },
+    {
+      "rule_id": "GPT5_L2_009",
+      "target_class": 2,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(sbp <= 105) and (pulse >= 100) and (consciousness <= 1)",
+      "rule_zh": "(收缩压 ≤ 105) AND (脉搏 ≥ 100) AND (意识 ≤ 1)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "休克指数偏高提示灌注不足，捕捉过低"
+    },
+    {
+      "rule_id": "GPT5_L2_010",
+      "target_class": 2,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(age >= 60) and (sbp >= 180) and (consciousness <= 1)",
+      "rule_zh": "(年龄 ≥ 60) AND (收缩压 ≥ 180) AND (意识 ≤ 1)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "老年重度高血压并发症风险高，捕捉过低"
+    },
+    {
+      "rule_id": "GPT5_L3_001",
+      "target_class": 3,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(consciousness == 0) and (spo2 >= 90) and (spo2 <= 93) and (mews_score <= 2) and (respiration >= 14) and (respiration <= 20) and (sbp >= 100)",
+      "rule_zh": "(意识 = 0) AND (血氧饱和度 >= 90) AND (血氧饱和度 <= 93) AND (MEWS评分 <= 2) AND (呼吸 >= 14) AND (呼吸 <= 20) AND (收缩压 >= 100)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "单纯低氧但其余稳定，防止预测过高为3级"
+    },
+    {
+      "rule_id": "GPT5_L3_002",
+      "target_class": 3,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(consciousness == 1) and (mews_score <= 2) and (spo2 >= 94) and (respiration >= 12) and (respiration <= 20) and (pulse >= 55) and (pulse <= 110)",
+      "rule_zh": "(意识 = 1) AND (MEWS评分 <= 2) AND (血氧饱和度 >= 94) AND (呼吸 >= 12) AND (呼吸 <= 20) AND (脉搏 >= 55) AND (脉搏 <= 110)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "轻度意识反应且生命体征稳，判3级防过高"
+    },
+    {
+      "rule_id": "GPT5_L3_003",
+      "target_class": 3,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(temperature >= 38.0) and (pulse >= 120) and (consciousness == 0) and (spo2 >= 94) and (sbp >= 110) and (respiration >= 12) and (respiration <= 20)",
+      "rule_zh": "(体温 >= 38.0) AND (脉搏 >= 120) AND (意识 = 0) AND (血氧饱和度 >= 94) AND (收缩压 >= 110) AND (呼吸 >= 12) AND (呼吸 <= 20)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "发热致心动过速但无器官衰竭，防过高"
+    },
+    {
+      "rule_id": "GPT5_L3_004",
+      "target_class": 3,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(consciousness == 0) and (sbp >= 160) and (dbp >= 90) and (spo2 >= 95) and (respiration >= 12) and (respiration <= 20) and (pulse <= 110)",
+      "rule_zh": "(意识 = 0) AND (收缩压 >= 160) AND (舒张压 >= 90) AND (血氧饱和度 >= 95) AND (呼吸 >= 12) AND (呼吸 <= 20) AND (脉搏 <= 110)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "单纯高血压且稳定，定3级，避免升至2级"
+    },
+    {
+      "rule_id": "GPT5_L3_005",
+      "target_class": 3,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(consciousness <= 1) and (mews_score <= 2) and (spo2 >= 95) and (respiration <= 19) and (temperature <= 38.0) and (pulse <= 110) and (sbp >= 100)",
+      "rule_zh": "(意识 <= 1) AND (MEWS评分 <= 2) AND (血氧饱和度 >= 95) AND (呼吸 <= 19) AND (体温 <= 38.0) AND (脉搏 <= 110) AND (收缩压 >= 100)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "多项正常仅轻度异常，防止过早升级"
+    },
+    {
+      "rule_id": "GPT5_L3_006",
+      "target_class": 3,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(consciousness == 0) and (sbp >= 180) and (spo2 >= 94) and (respiration >= 12) and (respiration <= 20) and (pulse >= 60) and (pulse <= 100)",
+      "rule_zh": "(意识 = 0) AND (收缩压 >= 180) AND (血氧饱和度 >= 94) AND (呼吸 >= 12) AND (呼吸 <= 20) AND (脉搏 >= 60) AND (脉搏 <= 100)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "高血压危象但无失代偿，捕捉为3级防过低"
+    },
+    {
+      "rule_id": "GPT5_L3_007",
+      "target_class": 3,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(consciousness == 0) and (dbp >= 110) and (sbp >= 140) and (spo2 >= 95) and (respiration >= 12) and (respiration <= 20) and (pulse <= 100)",
+      "rule_zh": "(意识 = 0) AND (舒张压 >= 110) AND (收缩压 >= 140) AND (血氧饱和度 >= 95) AND (呼吸 >= 12) AND (呼吸 <= 20) AND (脉搏 <= 100)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "重度舒张压升高提示中度风险，防过低"
+    },
+    {
+      "rule_id": "GPT5_L3_008",
+      "target_class": 3,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(pain_score >= 3) and (consciousness == 0) and (mews_score <= 2) and (spo2 >= 95) and (respiration >= 12) and (respiration <= 20)",
+      "rule_zh": "(疼痛评分 >= 3) AND (意识 = 0) AND (MEWS评分 <= 2) AND (血氧饱和度 >= 95) AND (呼吸 >= 12) AND (呼吸 <= 20)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "中重度疼痛需干预，属3级，纠正预测过低"
+    },
+    {
+      "rule_id": "GPT5_L3_009",
+      "target_class": 3,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(age >= 65) and (consciousness == 0) and (spo2 >= 93) and (spo2 <= 95) and (mews_score <= 2) and (respiration >= 14) and (respiration <= 20)",
+      "rule_zh": "(年龄 >= 65) AND (意识 = 0) AND (血氧饱和度 >= 93) AND (血氧饱和度 <= 95) AND (MEWS评分 <= 2) AND (呼吸 >= 14) AND (呼吸 <= 20)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "老年低氧边缘需警惕，捕捉3级防过低"
+    },
+    {
+      "rule_id": "GPT5_L3_010",
+      "target_class": 3,
+      "source": "gpt5 LLM-refined rule",
+      "rule": "(consciousness == 0) and (sbp >= 85) and (sbp <= 95) and (dbp >= 60) and (pulse <= 100) and (spo2 >= 95) and (respiration >= 12) and (respiration <= 20)",
+      "rule_zh": "(意识 = 0) AND (收缩压 >= 85) AND (收缩压 <= 95) AND (舒张压 >= 60) AND (脉搏 <= 100) AND (血氧饱和度 >= 95) AND (呼吸 >= 12) AND (呼吸 <= 20)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "低血压边缘属中度风险，纠正预测过低"
+    }
+  ]
+}

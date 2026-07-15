@@ -1,0 +1,10 @@
+.env
+*.key
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+outputs/*
+!outputs/.gitkeep
+*.pkl
+private_data/
+.local_data/

@@ -1,0 +1,9 @@
+input_csv: outputs/example_predictions.csv
+output_xlsx: outputs/example_evaluation.xlsx
+true_col: reference_triage_level
+pred_col: predicted_triage_level
+score_col: urgency_score
+classes: [1, 2, 3, 4]
+high_acuity_levels: [1, 2]
+n_bootstrap: 1000
+random_seed: 42

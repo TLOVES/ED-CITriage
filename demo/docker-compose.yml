@@ -1,0 +1,7 @@
+services:
+  aitriage-demo:
+    build:
+      context: ..
+      dockerfile: demo/Dockerfile
+    ports:
+      - "8501:8501"

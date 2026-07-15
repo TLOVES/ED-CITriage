@@ -1,0 +1,14 @@
+english_name,original_chinese_name,description,unit,required_for_inference,example,allowed_range
+patient_id,patient_id,Synthetic or local patient identifier. Do not use direct identifiers in public files.,string,no,EX001,-
+age,年龄,Age in years.,years,yes,72,0-120
+sex,性别,Sex encoded according to the local dataset. Keep the same coding used during rule development.,0/1 or local code,yes,1,local coding
+temperature,体温,Body temperature.,°C,yes,36.8,25-45
+pulse,脉搏,Heart rate.,beats/min,yes,110,0-260
+respiration,呼吸,Respiratory rate.,breaths/min,yes,24,0-80
+spo2,血氧饱和度,Peripheral oxygen saturation.,%,yes,92,0-100
+consciousness,意识,"AVPU-compatible consciousness code: 0=Alert, 1=Voice, 2=Pain, 3=Unresponsive.",code,yes,0,0/1/2/3
+mews_score,MEWS评分,Modified Early Warning Score.,score,yes,3,0-20
+pain_score,疼痛评分,Pain score.,score,yes,6,0-10
+sbp,收缩压,Systolic blood pressure.,mmHg,yes,150,0-300
+dbp,舒张压,Diastolic blood pressure.,mmHg,yes,90,0-200
+reference_triage_level,预检分级,Reference triage level. Optional for inference; required only for evaluation.,level,no,2,1-4

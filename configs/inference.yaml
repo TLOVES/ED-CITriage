@@ -1,0 +1,9 @@
+input_csv: data/example_input.csv
+output_csv: outputs/example_predictions.csv
+cetis_rules: rules/cetis_2020_ci_rules.json
+refined_rules: rules/llm_refined/deepseek_r1_llm_refined_rules.json
+classes: [1, 2, 3, 4]
+default_class: 4
+high_acuity_levels: [1, 2]
+concise_output: true
+debug_output: false

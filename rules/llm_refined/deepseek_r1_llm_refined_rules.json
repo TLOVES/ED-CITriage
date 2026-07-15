@@ -1,0 +1,278 @@
+{
+  "rule_set_name": "deepseek_r1 LLM-refined supplementary rules",
+  "rule_set_version": "v1.0.0",
+  "created_from": "rule_set_deepseek(1).json",
+  "feature_language": "English aliases with original Chinese rules preserved in rule_zh",
+  "rules": [
+    {
+      "rule_id": "DEEPSEEK_R1_L1_001",
+      "target_class": 1,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(spo2 <= 94) and (respiration > 20)",
+      "rule_zh": "(血氧饱和度 ≤ 94) AND (呼吸 > 20)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "低血氧和高呼吸率提示呼吸衰竭风险，但模型易低估。针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L1_002",
+      "target_class": 1,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(consciousness >= 2) and (sbp <= 90)",
+      "rule_zh": "(意识 ≥ 2) AND (收缩压 ≤ 90)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "意识障碍和低血压可能指示休克，需升级识别。针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L1_003",
+      "target_class": 1,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(age > 65) and (spo2 <= 94) and (pulse > 100)",
+      "rule_zh": "(年龄 > 65) AND (血氧饱和度 ≤ 94) AND (脉搏 > 100)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "老年人低血氧和心动过速更危险，模型易遗漏。针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L1_004",
+      "target_class": 1,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(mews_score > 3) and (consciousness >= 1)",
+      "rule_zh": "(MEWS评分 > 3) AND (意识 ≥ 1)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "MEWS高分且意识异常表明高危急，但模型可能低估。针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L1_005",
+      "target_class": 1,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(pain_score > 4) and (respiration > 18) and (spo2 <= 95)",
+      "rule_zh": "(疼痛评分 > 4) AND (呼吸 > 18) AND (血氧饱和度 ≤ 95)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "高疼痛伴呼吸异常可能掩盖危急，需捕捉。针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L1_006",
+      "target_class": 1,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(temperature > 37.5) and (spo2 > 95) and (consciousness == 0) and (pulse <= 100)",
+      "rule_zh": "(体温 > 37.5) AND (血氧饱和度 > 95) AND (意识 = 0) AND (脉搏 ≤ 100)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "单一发烧但其他指标正常，不应升级。阻止预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L1_007",
+      "target_class": 1,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(pulse > 100) and (pulse <= 110) and (sbp > 100) and (respiration <= 20)",
+      "rule_zh": "(脉搏 > 100) AND (脉搏 ≤ 110) AND (收缩压 > 100) AND (呼吸 ≤ 20)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "轻度心动过速但生命体征稳定，非危急。阻止预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L1_008",
+      "target_class": 1,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(consciousness == 1) and (spo2 > 95) and (temperature <= 37.5)",
+      "rule_zh": "(意识 = 1) AND (血氧饱和度 > 95) AND (体温 ≤ 37.5)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "对声音反应但指标正常，不应分类为最严重。阻止预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L1_009",
+      "target_class": 1,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(age > 80) and (sbp > 100) and (spo2 > 95) and (consciousness == 0)",
+      "rule_zh": "(年龄 > 80) AND (收缩压 > 100) AND (血氧饱和度 > 95) AND (意识 = 0)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "高龄但指标正常，不应因年龄升级。阻止预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L1_010",
+      "target_class": 1,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(pain_score <= 2) and (mews_score <= 2) and (consciousness <= 1)",
+      "rule_zh": "(疼痛评分 ≤ 2) AND (MEWS评分 ≤ 2) AND (意识 ≤ 1)",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "低疼痛和中等MEWS，意识正常，非危急。阻止预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L2_001",
+      "target_class": 2,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(consciousness <= 2) and (spo2 > 95) and (temperature > 37.5)",
+      "rule_zh": "(意识 ≤ 2) AND (血氧饱和度 > 95) AND (体温 > 37.5)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "高烧但意识未达无反应且血氧正常，阻止因单一指标异常而过度升级至1级，针对预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L2_002",
+      "target_class": 2,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(respiration >= 12) and (respiration <= 20) and (pulse > 100) and (sbp >= 90)",
+      "rule_zh": "(呼吸 ≥ 12) AND (呼吸 ≤ 20) AND (脉搏 > 100) AND (收缩压 ≥ 90)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "心动过速但呼吸和血压正常，避免因脉搏异常而误判为1级，针对预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L2_003",
+      "target_class": 2,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(sbp <= 140) and (dbp >= 60) and (consciousness == 2)",
+      "rule_zh": "(收缩压 ≤ 140) AND (舒张压 ≥ 60) AND (意识 = 2)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "血压正常但对疼痛有反应，非危急状态，阻止意识差导致过度升级，针对预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L2_004",
+      "target_class": 2,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(age > 65) and (mews_score <= 3) and (spo2 > 95)",
+      "rule_zh": "(年龄 > 65) AND (MEWS评分 ≤ 3) AND (血氧饱和度 > 95)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "老年但MEWS和血氧正常，避免仅因年龄或MEWS升级，针对预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L2_005",
+      "target_class": 2,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(pain_score <= 2) and (temperature <= 37.45) and (pulse <= 100)",
+      "rule_zh": "(疼痛评分 ≤ 2) AND (体温 ≤ 37.45) AND (脉搏 ≤ 100)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "低疼痛且生命体征稳定，阻止MEWS或意识异常导致误判为1级，针对预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L2_006",
+      "target_class": 2,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(sbp < 100) or (dbp < 60) and (consciousness == 0)",
+      "rule_zh": "(收缩压 < 100) OR (舒张压 < 60) AND (意识 = 0)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "低血压但清醒，捕捉临界异常的中度风险，升级至2级，针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L2_007",
+      "target_class": 2,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(pulse > 100) and (respiration > 20) and (spo2 <= 95)",
+      "rule_zh": "(脉搏 > 100) AND (呼吸 > 20) AND (血氧饱和度 ≤ 95)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "多项指标临界异常（心动过速、呼吸急促、低血氧），识别为2级而非更轻，针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L2_008",
+      "target_class": 2,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(age > 65) and (sbp > 140) and (spo2 > 95)",
+      "rule_zh": "(年龄 > 65) AND (收缩压 > 140) AND (血氧饱和度 > 95)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "老年高血压但血氧正常，基础疾病风险应识别为2级，针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L2_009",
+      "target_class": 2,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(spo2 <= 95) and (temperature <= 37.45) and (consciousness <= 1)",
+      "rule_zh": "(血氧饱和度 ≤ 95) AND (体温 ≤ 37.45) AND (意识 ≤ 1)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "低血氧但体温正常且意识未严重下降，捕捉中度呼吸风险，针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L2_010",
+      "target_class": 2,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(consciousness == 1) and (pulse <= 100) and (pain_score >= 2)",
+      "rule_zh": "(意识 = 1) AND (脉搏 ≤ 100) AND (疼痛评分 ≥ 2)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "对声音有反应但脉搏正常，疼痛中度，升级至2级以避免低估神经风险，针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L3_001",
+      "target_class": 3,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(mews_score <= 2.5) and (consciousness == 0) and (age > 65) and (sbp > 120) and (sbp < 160)",
+      "rule_zh": "(MEWS评分 ≤ 2.5) AND (意识 = 0) AND (年龄 > 65) AND (收缩压 > 120) AND (收缩压 < 160)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "老年患者意识清醒，血压略高但非严重异常，阻止预测为1级或2级。针对预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L3_002",
+      "target_class": 3,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(temperature <= 37.5) and (respiration <= 20) and (spo2 > 94) and (mews_score > 1.0) and (consciousness <= 1)",
+      "rule_zh": "(体温 ≤ 37.5) AND (呼吸 ≤ 20) AND (血氧饱和度 > 94) AND (MEWS评分 > 1.0) AND (意识 ≤ 1)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "生命体征基本正常，MEWS轻度升高且意识轻度受损，实为中度风险。针对预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L3_003",
+      "target_class": 3,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(pulse >= 50) and (pulse <= 110) and (consciousness == 0) and (pain_score <= 3) and (mews_score == 2)",
+      "rule_zh": "(脉搏 ≥ 50) AND (脉搏 ≤ 110) AND (意识 = 0) AND (疼痛评分 ≤ 3) AND (MEWS评分 = 2)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "心率和疼痛正常，意识清醒，MEWS=2可能因单一指标异常，不应升级。针对预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L3_004",
+      "target_class": 3,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(sex == 1) and (sbp < 140) and (dbp < 90) and (consciousness == 0) and (mews_score <= 1.5)",
+      "rule_zh": "(性别 = 1) AND (收缩压 < 140) AND (舒张压 < 90) AND (意识 = 0) AND (MEWS评分 ≤ 1.5)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "男性患者血压正常且意识清醒，低MEWS时不应过度升级。针对预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L3_005",
+      "target_class": 3,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(spo2 > 92) and (respiration > 15) and (consciousness == 0) and (temperature < 38) and (age <= 80)",
+      "rule_zh": "(血氧饱和度 > 92) AND (呼吸 > 15) AND (意识 = 0) AND (体温 < 38) AND (年龄 ≤ 80)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "血氧和体温可接受，呼吸略快，年轻患者风险中度。针对预测过高错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L3_006",
+      "target_class": 3,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(age > 70) and (consciousness == 0) and (pain_score > 4) and (mews_score <= 1.0)",
+      "rule_zh": "(年龄 > 70) AND (意识 = 0) AND (疼痛评分 > 4) AND (MEWS评分 ≤ 1.0)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "高龄患者有中度疼痛，即使MEWS低，风险增加。针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L3_007",
+      "target_class": 3,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(sbp > 140) or (dbp > 90) and (spo2 <= 95) and (consciousness == 0) and (age > 60)",
+      "rule_zh": "(收缩压 > 140) OR (舒张压 > 90) AND (血氧饱和度 ≤ 95) AND (意识 = 0) AND (年龄 > 60)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "高血压或低血氧，老年患者意识清醒，组合风险表明中度危急。针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L3_008",
+      "target_class": 3,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(pulse < 60) or (pulse > 100) and (respiration < 12) or (respiration > 20) and (consciousness == 0)",
+      "rule_zh": "(脉搏 < 60) OR (脉搏 > 100) AND (呼吸 < 12) OR (呼吸 > 20) AND (意识 = 0)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "心率和呼吸临界异常，即使意识清醒，可能中度风险。针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L3_009",
+      "target_class": 3,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(temperature > 37.5) and (pulse > 90) and (consciousness == 0) and (mews_score == 1)",
+      "rule_zh": "(体温 > 37.5) AND (脉搏 > 90) AND (意识 = 0) AND (MEWS评分 = 1)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "发烧和心动过速，表明潜在感染或炎症，需识别为3级。针对预测过低错误。"
+    },
+    {
+      "rule_id": "DEEPSEEK_R1_L3_010",
+      "target_class": 3,
+      "source": "deepseek_r1 LLM-refined rule",
+      "rule": "(pain_score > 5) and (sbp < 100) and (consciousness == 0) and (age > 50)",
+      "rule_zh": "(疼痛评分 > 5) AND (收缩压 < 100) AND (意识 = 0) AND (年龄 > 50)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "剧烈疼痛和低血压，中年以上患者风险增加，捕捉中度危急。针对预测过低错误。"
+    }
+  ]
+}

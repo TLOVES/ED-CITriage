@@ -1,0 +1,139 @@
+{
+  "rule_set_name": "CETIS-2020-CI objective rules",
+  "rule_set_version": "v1.0.0",
+  "rules": [
+    {
+      "rule_id": "CETIS_L1_001",
+      "target_class": 1,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "respiration <= 8",
+      "rationale_en": "Objective CETIS-2020-CI critical-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L1_002",
+      "target_class": 1,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "respiration > 30",
+      "rationale_en": "Objective CETIS-2020-CI critical-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L1_003",
+      "target_class": 1,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "pulse <= 40",
+      "rationale_en": "Objective CETIS-2020-CI critical-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L1_004",
+      "target_class": 1,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "pulse > 180",
+      "rationale_en": "Objective CETIS-2020-CI critical-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L1_005",
+      "target_class": 1,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "sbp < 70",
+      "rationale_en": "Objective CETIS-2020-CI critical-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L1_006",
+      "target_class": 1,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "sbp >= 220",
+      "rationale_en": "Objective CETIS-2020-CI critical-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L1_007",
+      "target_class": 1,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "temperature < 32",
+      "rationale_en": "Objective CETIS-2020-CI critical-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L1_008",
+      "target_class": 1,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "temperature > 41",
+      "rationale_en": "Objective CETIS-2020-CI critical-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L1_009",
+      "target_class": 1,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "mews_score >= 6",
+      "rationale_en": "Objective CETIS-2020-CI critical-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L1_010",
+      "target_class": 1,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "spo2 < 80",
+      "rationale_en": "Objective CETIS-2020-CI critical-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L2_001",
+      "target_class": 2,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "pulse >= 41 and pulse <= 50",
+      "rationale_en": "Objective CETIS-2020-CI urgent-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L2_002",
+      "target_class": 2,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "pulse >= 141 and pulse <= 180",
+      "rationale_en": "Objective CETIS-2020-CI urgent-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L2_003",
+      "target_class": 2,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "sbp >= 200 and sbp <= 219",
+      "rationale_en": "Objective CETIS-2020-CI urgent-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L2_004",
+      "target_class": 2,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "mews_score >= 4 and mews_score <= 5",
+      "rationale_en": "Objective CETIS-2020-CI urgent-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L2_005",
+      "target_class": 2,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "spo2 >= 80 and spo2 <= 89",
+      "rationale_en": "Objective CETIS-2020-CI urgent-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L2_006",
+      "target_class": 2,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "pain_score >= 7 and pain_score <= 10",
+      "rationale_en": "Objective CETIS-2020-CI urgent-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L3_001",
+      "target_class": 3,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "mews_score >= 2 and mews_score <= 3",
+      "rationale_en": "Objective CETIS-2020-CI moderate-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L3_002",
+      "target_class": 3,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "pain_score >= 4 and pain_score <= 6",
+      "rationale_en": "Objective CETIS-2020-CI moderate-acuity criterion."
+    },
+    {
+      "rule_id": "CETIS_L4_001",
+      "target_class": 4,
+      "source": "CETIS-2020-CI objective rule",
+      "rule": "mews_score <= 1.5",
+      "rationale_en": "Objective CETIS-2020-CI low-acuity criterion."
+    }
+  ]
+}
