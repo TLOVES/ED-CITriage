@@ -1,0 +1,17 @@
+﻿patient_id,reference_triage_level,predicted_triage_level,urgency_score,high_acuity_flag,matched_rule_id,matched_rule,matched_rule_source
+EX001,1,1,1.0,True,CETIS_L1_002,respiration > 30,CETIS-2020-CI objective rule
+EX002,2,2,0.6666666666666666,True,CETIS_L2_002,pulse >= 141 and pulse <= 180,CETIS-2020-CI objective rule
+EX003,4,4,0.0,False,CETIS_L4_001,mews_score <= 1.5,CETIS-2020-CI objective rule
+EX004,3,3,0.3333333333333333,False,CETIS_L3_001,mews_score >= 2 and mews_score <= 3,CETIS-2020-CI objective rule
+EX005,2,1,1.0,True,DEEPSEEK_R1_L1_010,(pain_score <= 2) and (mews_score <= 2) and (consciousness <= 1),deepseek_r1 LLM-refined rule
+EX006,4,4,0.0,False,CETIS_L4_001,mews_score <= 1.5,CETIS-2020-CI objective rule
+EX007,1,1,1.0,True,CETIS_L1_001,respiration <= 8,CETIS-2020-CI objective rule
+EX008,2,2,0.6666666666666666,True,CETIS_L2_005,spo2 >= 80 and spo2 <= 89,CETIS-2020-CI objective rule
+EX009,3,3,0.3333333333333333,False,CETIS_L3_001,mews_score >= 2 and mews_score <= 3,CETIS-2020-CI objective rule
+EX010,4,4,0.0,False,CETIS_L4_001,mews_score <= 1.5,CETIS-2020-CI objective rule
+EX011,3,3,0.3333333333333333,False,CETIS_L3_001,mews_score >= 2 and mews_score <= 3,CETIS-2020-CI objective rule
+EX012,1,1,1.0,True,CETIS_L1_001,respiration <= 8,CETIS-2020-CI objective rule
+EX013,2,2,0.6666666666666666,True,CETIS_L2_004,mews_score >= 4 and mews_score <= 5,CETIS-2020-CI objective rule
+EX014,3,3,0.3333333333333333,False,CETIS_L3_001,mews_score >= 2 and mews_score <= 3,CETIS-2020-CI objective rule
+EX015,2,2,0.6666666666666666,True,DEEPSEEK_R1_L2_006,(sbp < 100) or (dbp < 60) and (consciousness == 0),deepseek_r1 LLM-refined rule
+EX016,2,1,1.0,True,DEEPSEEK_R1_L1_008,(consciousness == 1) and (spo2 > 95) and (temperature <= 37.5),deepseek_r1 LLM-refined rule

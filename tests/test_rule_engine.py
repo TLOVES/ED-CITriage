@@ -44,7 +44,7 @@ def test_final_prediction_uses_more_urgent_assignment():
         "dbp": 80,
     })
     cetis_rules = [{"rule_id": "CETIS_TEST", "rule": "mews_score <= 1.5", "target_class": 4, "source": "CETIS"}]
-    refined_rules = [{"rule_id": "REFINED_TEST", "rule": "pulse >= 90", "target_class": 2, "source": "refined"}]
+    refined_rules = [{"rule_id": "REFINED_TEST", "rule": "pulse >= 90", "target_class": 2, "source": "refined", "rule_role": "rescue_upgrade", "allowed_anchor_levels": [4]}]
 
     result = predict_aitriage_patient(row, cetis_rules, refined_rules)
     assert result["predicted_triage_level"] == 2

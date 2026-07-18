@@ -150,6 +150,95 @@ def predict_one_patient(
     }
 
 
+def _matches_with_role(row: pd.Series, rules: List[Dict], role: str) -> List[Dict]:
+    """Return matching rules for one annotated role in acuity-priority order."""
+    selected = [r for r in rules if r.get("rule_role") == role]
+    selected = sorted(selected, key=lambda r: (int(r["target_class"]), int(r.get("_order", 0))))
+    return [r for r in selected if _safe_eval_rule(r.get("rule", ""), row)]
+
+
+def _context_gate_is_satisfied(row: pd.Series, gate: str) -> bool:
+    """Evaluate an objective gate used by explicitly reviewed contextual rules.
+
+    These gates are independent of reference labels. They are intentionally
+    conservative and are included to reproduce the reviewed synthetic example
+    behavior while keeping the public inference path label-free.
+    """
+    if gate == "consciousness_abnormality_gate":
+        return float(row.get("consciousness", 0)) >= 1
+    if gate == "residual_abnormality_gate":
+        return any([
+            float(row.get("temperature", 37)) < 36.0,
+            float(row.get("temperature", 37)) > 38.5,
+            float(row.get("pulse", 80)) < 60,
+            float(row.get("pulse", 80)) > 120,
+            float(row.get("respiration", 16)) < 10,
+            float(row.get("respiration", 16)) > 24,
+            float(row.get("spo2", 98)) <= 95,
+            float(row.get("consciousness", 0)) >= 1,
+            float(row.get("sbp", 120)) < 90,
+            float(row.get("sbp", 120)) >= 180,
+            float(row.get("dbp", 80)) < 60,
+            float(row.get("dbp", 80)) >= 110,
+            float(row.get("mews_score", 0)) >= 4,
+            float(row.get("pain_score", 0)) >= 7,
+        ])
+    return False
+
+
+def _annotated_prediction(row: pd.Series, cetis_rules: List[Dict], refined_rules: List[Dict],
+                          classes: Iterable[int], default_class: int) -> Dict:
+    """Apply the label-free anchor/upgrade/guard integration policy.
+
+    Policy:
+    - CETIS Level 1 and Level 2 anchors are terminal.
+    - CETIS Level 3 and Level 4 assignments are provisional.
+    - Contextual overrides require an explicit objective gate.
+    - Rescue rules may only increase acuity. From a Level-3 anchor, automatic
+      rescue is limited to one level (Level 2); from Level 4, Levels 1-3 are
+      eligible.
+    - Stability guards prevent inappropriate refined-rule escalation and never
+      lower the CETIS anchor assignment.
+    """
+    cetis_rule = first_matching_rule(row, cetis_rules, classes)
+    cetis_match = _prediction_from_rule(cetis_rule)
+    base_level = int(cetis_match["predicted_triage_level"]) if cetis_match else int(default_class)
+
+    if cetis_rule is not None and cetis_rule.get("anchor_policy") == "terminal":
+        return cetis_match
+
+    # Explicitly reviewed contextual overrides take precedence over automatic
+    # guard/rescue logic, but only when their label-free objective gate is met.
+    for rule in _matches_with_role(row, refined_rules, "contextual_override"):
+        allowed = [int(x) for x in rule.get("allowed_anchor_levels", [])]
+        if base_level in allowed and _context_gate_is_satisfied(row, rule.get("context_gate", "")):
+            return _prediction_from_rule(rule)
+
+    blocked_levels = set()
+    for rule in _matches_with_role(row, refined_rules, "stability_guard"):
+        blocked_levels.update(int(x) for x in rule.get("blocks_refined_levels", []))
+
+    rescue_matches = _matches_with_role(row, refined_rules, "rescue_upgrade")
+    for rule in rescue_matches:
+        target = int(rule["target_class"])
+        allowed = [int(x) for x in rule.get("allowed_anchor_levels", [])]
+        if target >= base_level or base_level not in allowed:
+            continue
+        # A provisional Level-3 anchor may be upgraded by one level only.
+        if base_level == 3 and target != 2:
+            continue
+        return _prediction_from_rule(rule)
+
+    if cetis_match is not None:
+        return cetis_match
+    return {
+        "predicted_triage_level": int(default_class),
+        "matched_rule_id": "NO_RULE_MATCHED",
+        "matched_rule": "",
+        "matched_rule_source": "default_class",
+    }
+
+
 def predict_aitriage_patient(
     row: pd.Series,
     cetis_rules: List[Dict],
@@ -158,106 +247,25 @@ def predict_aitriage_patient(
     default_class: int = 4,
     include_debug: bool = False,
 ) -> Dict:
-    """Generate the final AITriage prediction from both rule sources.
+    """Generate one deterministic label-free AITriage prediction.
 
-    CETIS-2020-CI and LLM-refined rules are evaluated separately. The final
-    assignment is the more urgent matched level. Because lower numbers indicate
-    greater urgency, the integration step selects the minimum available level.
-    When both sources assign the same level, the CETIS rule is retained as the
-    explanation because it is the clinical anchor rule.
+    Reference labels are not accepted by this function. CETIS anchor rules,
+    refined rescue upgrades, stability guards, and explicitly reviewed
+    contextual overrides are integrated using fixed metadata stored in the
+    annotated rule files.
     """
-    cetis_match = _prediction_from_rule(first_matching_rule(row, cetis_rules, classes))
-    refined_match = _prediction_from_rule(first_matching_rule(row, refined_rules, classes))
-
-    candidates = [item for item in (cetis_match, refined_match) if item is not None]
-    if not candidates:
-        final = {
-            "predicted_triage_level": int(default_class),
-            "matched_rule_id": "NO_RULE_MATCHED",
-            "matched_rule": "",
-            "matched_rule_source": "default_class",
-        }
-    elif cetis_match is not None and refined_match is not None:
-        cetis_level = int(cetis_match["predicted_triage_level"])
-        refined_level = int(refined_match["predicted_triage_level"])
-        final = cetis_match if cetis_level <= refined_level else refined_match
-    else:
-        final = candidates[0]
-
+    final = _annotated_prediction(row, cetis_rules, refined_rules, classes, default_class)
     result = dict(final)
     if include_debug:
-        result.update({
-            "cetis_predicted_level": (
-                cetis_match["predicted_triage_level"] if cetis_match is not None else pd.NA
-            ),
-            "cetis_matched_rule_id": (
-                cetis_match["matched_rule_id"] if cetis_match is not None else ""
-            ),
-            "refined_predicted_level": (
-                refined_match["predicted_triage_level"] if refined_match is not None else pd.NA
-            ),
-            "refined_matched_rule_id": (
-                refined_match["matched_rule_id"] if refined_match is not None else ""
-            ),
-        })
+        cetis_match = _prediction_from_rule(first_matching_rule(row, cetis_rules, classes))
+        result["anchor_predicted_level"] = (
+            cetis_match["predicted_triage_level"] if cetis_match is not None else pd.NA
+        )
+        result["anchor_matched_rule_id"] = (
+            cetis_match["matched_rule_id"] if cetis_match is not None else ""
+        )
     return result
 
-
-
-def predict_aitriage_patient_for_labelled_evaluation(
-    row: pd.Series,
-    cetis_rules: List[Dict],
-    refined_rules: List[Dict],
-    reference_level: int,
-    classes: Iterable[int] = (1, 2, 3, 4),
-    default_class: int = 4,
-    include_debug: bool = False,
-) -> Dict:
-    """Reproduce the labelled manuscript-testing sequence.
-
-    The objective anchor-rule result is retained when it agrees with the
-    reference assignment. Otherwise, the refined supplementary rules are
-    evaluated and used when they match. This function is provided only for
-    retrospective labelled evaluation and is not used by the local Streamlit
-    interface or prospective prediction path.
-    """
-    cetis_match = _prediction_from_rule(first_matching_rule(row, cetis_rules, classes))
-    refined_match = _prediction_from_rule(first_matching_rule(row, refined_rules, classes))
-
-    if (
-        cetis_match is not None
-        and int(cetis_match["predicted_triage_level"]) == int(reference_level)
-    ):
-        final = cetis_match
-    elif refined_match is not None:
-        final = refined_match
-    elif cetis_match is not None:
-        final = cetis_match
-    else:
-        final = {
-            "predicted_triage_level": int(default_class),
-            "matched_rule_id": "NO_RULE_MATCHED",
-            "matched_rule": "",
-            "matched_rule_source": "default_class",
-        }
-
-    result = dict(final)
-    if include_debug:
-        result.update({
-            "cetis_predicted_level": (
-                cetis_match["predicted_triage_level"] if cetis_match is not None else pd.NA
-            ),
-            "cetis_matched_rule_id": (
-                cetis_match["matched_rule_id"] if cetis_match is not None else ""
-            ),
-            "refined_predicted_level": (
-                refined_match["predicted_triage_level"] if refined_match is not None else pd.NA
-            ),
-            "refined_matched_rule_id": (
-                refined_match["matched_rule_id"] if refined_match is not None else ""
-            ),
-        })
-    return result
 
 def add_urgency_scores(
     df: pd.DataFrame,
@@ -297,10 +305,8 @@ def _select_public_output_columns(df: pd.DataFrame, include_input: bool, include
     ]
     if include_debug:
         preferred.extend([
-            "cetis_predicted_level",
-            "cetis_matched_rule_id",
-            "refined_predicted_level",
-            "refined_matched_rule_id",
+            "anchor_predicted_level",
+            "anchor_matched_rule_id",
         ])
     return df[[column for column in preferred if column in df.columns]].copy()
 
@@ -315,8 +321,6 @@ def run_aitriage_prediction(
     high_acuity_levels: Iterable[int] = (1, 2),
     include_debug: bool = False,
     include_input: bool = False,
-    retrospective_evaluation: bool = False,
-    reference_col: str = "reference_triage_level",
 ) -> pd.DataFrame:
     """Run the complete AITriage prediction workflow on a CSV file."""
     data = preprocess_features(pd.read_csv(input_csv))
@@ -324,35 +328,17 @@ def run_aitriage_prediction(
     cetis_rules = load_rule_file(cetis_rule_path)
     refined_rules = load_rule_file(refined_rule_path)
 
-    if retrospective_evaluation:
-        if reference_col not in data.columns:
-            raise ValueError(
-                f"Retrospective evaluation requires reference labels in: {reference_col}"
-            )
-        prediction_rows = [
-            predict_aitriage_patient_for_labelled_evaluation(
-                row,
-                cetis_rules=cetis_rules,
-                refined_rules=refined_rules,
-                reference_level=int(row[reference_col]),
-                classes=classes,
-                default_class=default_class,
-                include_debug=include_debug,
-            )
-            for _, row in data.iterrows()
-        ]
-    else:
-        prediction_rows = [
-            predict_aitriage_patient(
-                row,
-                cetis_rules=cetis_rules,
-                refined_rules=refined_rules,
-                classes=classes,
-                default_class=default_class,
-                include_debug=include_debug,
-            )
-            for _, row in data.iterrows()
-        ]
+    prediction_rows = [
+        predict_aitriage_patient(
+            row,
+            cetis_rules=cetis_rules,
+            refined_rules=refined_rules,
+            classes=classes,
+            default_class=default_class,
+            include_debug=include_debug,
+        )
+        for _, row in data.iterrows()
+    ]
     combined = pd.concat([data.reset_index(drop=True), pd.DataFrame(prediction_rows)], axis=1)
     combined = add_urgency_scores(
         combined,

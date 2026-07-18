@@ -12,7 +12,7 @@ import argparse
 from pathlib import Path
 import numpy as np
 
-from aitriage.metrics import safe_read_csv, evaluate_prediction_dataframe, save_evaluation_to_excel, plot_dca
+from src.aitriage.metrics import safe_read_csv, evaluate_prediction_dataframe, save_evaluation_to_excel, plot_dca
 
 
 def parse_args() -> argparse.Namespace:

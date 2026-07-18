@@ -1,0 +1,487 @@
+{
+  "rule_set_name": "gemini3 LLM-refined supplementary rules",
+  "rule_set_version": "v1.0.0",
+  "created_from": "rule_set_gemini3(1).json",
+  "feature_language": "English aliases with original Chinese rules preserved in rule_zh",
+  "rules": [
+    {
+      "rule_id": "GEMINI3_L1_001",
+      "target_class": 1,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((consciousness > 2.5))",
+      "rule_zh": "((意识 > 2.5))",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "针对预测过低案例（如Case 4, 7）。意识评分为3（无反应/Unresponsive）直接指示气道保护能力丧失，无论其他生命体征如何，均应归为1级危急。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        2,
+        3,
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L1_002",
+      "target_class": 1,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((sbp < 90))",
+      "rule_zh": "((收缩压 < 90))",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "针对预测过低案例（如Case 18, 20, 24）。收缩压低于90mmHg是休克的定义性指标，提示终末器官灌注不足，需立即复苏，常被误判为2级或3级。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        2,
+        3,
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L1_003",
+      "target_class": 1,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((spo2 <= 93))",
+      "rule_zh": "((血氧饱和度 <= 93))",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "针对预测过低案例（如Case 20, 36, 55）。捕捉严重低氧血症，部分患者（尤其是年轻或代偿能力强者）可能仅表现为低氧而无明显呼吸窘迫，易被漏诊。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        2,
+        3,
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L1_004",
+      "target_class": 1,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((sbp > 180) or (dbp > 105))",
+      "rule_zh": "((收缩压 > 180) OR (舒张压 > 105))",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "针对预测过低案例（如Case 4, 6, 25, 55）。捕捉高血压危象。案例显示舒张压>105或收缩压>180常关联1级病情（可能涉及主动脉夹层或脑出血风险）。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        2,
+        3,
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L1_005",
+      "target_class": 1,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((pain_score > 2.5))",
+      "rule_zh": "((疼痛评分 > 2.5))",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "针对大量预测为3级/4级的漏诊案例（如Case 27, 29, 66）。疼痛评分3分（剧烈疼痛）常预示急性心肌梗死、主动脉夹层等致死性疾病，即使MEWS评分较低也属1级。",
+      "rule_role": "manual_review",
+      "annotation_status": "manual_review_required",
+      "annotation_reason": "Rationale is ambiguous or contains both over- and under-triage language.",
+      "development_error_type": "mixed_or_contextual"
+    },
+    {
+      "rule_id": "GEMINI3_L1_006",
+      "target_class": 1,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((mews_score <= 1.5)) and ((pain_score > 1.5))",
+      "rule_zh": "((MEWS评分 <= 1.5)) AND ((疼痛评分 > 1.5))",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "针对大量预测为4级的“隐形”危急患者（如Case 58, 60, 63）。这些患者生命体征平稳（MEWS低）但有中重度疼痛，极易被误判为非急症，实则可能为高危胸痛。",
+      "rule_role": "manual_review",
+      "annotation_status": "manual_review_required",
+      "annotation_reason": "Rationale is ambiguous or contains both over- and under-triage language.",
+      "development_error_type": "mixed_or_contextual"
+    },
+    {
+      "rule_id": "GEMINI3_L1_007",
+      "target_class": 1,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((pulse < 50))",
+      "rule_zh": "((脉搏 < 50))",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "针对预测过低案例（如Case 1, 3）。严重心动过缓（<50次/分）存在随时发生心搏骤停的风险，需立即干预，模型常因其他指标正常而低估风险。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        2,
+        3,
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L1_008",
+      "target_class": 1,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((pulse > 150))",
+      "rule_zh": "((脉搏 > 150))",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "针对预测过低案例（如Case 21）。极度心动过速（>150次/分）通常提示室上性心动过速或血流动力学不稳定，属于1级危急心律失常。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        2,
+        3,
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L1_009",
+      "target_class": 1,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((temperature > 37.9)) and ((pulse > 100)) and ((consciousness > 0.5))",
+      "rule_zh": "((体温 > 37.9)) AND ((脉搏 > 100)) AND ((意识 > 0.5))",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "针对预测过低案例（如Case 2, 11）。捕捉脓毒症（Sepsis）特征：发热、心动过速合并意识改变（对声音/疼痛反应），此类组合提示感染性休克早期。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        2,
+        3,
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L1_010",
+      "target_class": 1,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((respiration <= 10) or ((age > 80)) and ((respiration > 25)))",
+      "rule_zh": "((呼吸 <= 10) OR ((年龄 > 80)) AND ((呼吸 > 25)))",
+      "rationale_en": "LLM-refined supplementary rule intended to capture potentially critical Level-1 patterns or reduce missed high-acuity triage.",
+      "rationale_zh": "针对预测过低案例（如Case 4, 26）。捕捉呼吸衰竭征兆：极低呼吸频率提示呼吸抑制，而高龄患者的呼吸急促往往是呼吸衰竭的唯一代偿表现。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        2,
+        3,
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L2_001",
+      "target_class": 2,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "(sbp > 180.00) and (consciousness == 0)",
+      "rule_zh": "(收缩压 > 180.00) AND (意识 == 0)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "捕捉高血压急症风险。案例显示多名收缩压>180的患者被误判为3/4级，虽意识清醒但极高血压属2级急诊范畴。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L2_002",
+      "target_class": 2,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "(spo2 <= 94.00) and (spo2 > 90.00) and (respiration > 20.00)",
+      "rule_zh": "(血氧饱和度 <= 94.00) AND (血氧饱和度 > 90.00) AND (呼吸 > 20.00)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "识别呼吸窘迫早期。许多案例显示SpO2在91-94%且伴有呼吸急促（>20）被低估，这是呼吸衰竭的代偿期表现。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L2_003",
+      "target_class": 2,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "(temperature > 38.50) and (pulse > 100.00) and (mews_score >= 2.00)",
+      "rule_zh": "(体温 > 38.50) AND (脉搏 > 100.00) AND (MEWS评分 >= 2.00)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "捕捉脓毒症（Sepsis）早期风险。高热伴心动过速是感染性休克的前兆，案例中多名此类患者被误判为轻微。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L2_004",
+      "target_class": 2,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "(sbp < 100.00) and (sbp > 80.00) and (pulse > 90.00) and (consciousness == 0)",
+      "rule_zh": "(收缩压 < 100.00) AND (收缩压 > 80.00) AND (脉搏 > 90.00) AND (意识 == 0)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "识别代偿期低血压。收缩压90-100mmHg伴心率增快提示循环不稳定，虽未休克（1级）但应归为2级，常被误判为3级。",
+      "rule_role": "manual_review",
+      "annotation_status": "manual_review_required",
+      "annotation_reason": "Rationale is ambiguous or contains both over- and under-triage language.",
+      "development_error_type": "mixed_or_contextual"
+    },
+    {
+      "rule_id": "GEMINI3_L2_005",
+      "target_class": 2,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "(age > 70.00) and (spo2 <= 93.00) and (consciousness == 0)",
+      "rule_zh": "(年龄 > 70.00) AND (血氧饱和度 <= 93.00) AND (意识 == 0)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "针对老年“沉默性缺氧”。老年人对缺氧反应迟钝（心率可能不快），低血氧是其唯一的严重性指标，需提升至2级。",
+      "rule_role": "manual_review",
+      "annotation_status": "manual_review_required",
+      "annotation_reason": "Rationale is ambiguous or contains both over- and under-triage language.",
+      "development_error_type": "mixed_or_contextual"
+    },
+    {
+      "rule_id": "GEMINI3_L2_006",
+      "target_class": 2,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "(pain_score >= 3.00) and (sbp > 140.00) and (pulse > 100.00)",
+      "rule_zh": "(疼痛评分 >= 3.00) AND (收缩压 > 140.00) AND (脉搏 > 100.00)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "结合疼痛与生理应激。单纯疼痛可能为3/4级，但当疼痛引起明显心血管反应（高血压+心动过速）时，应视为2级急症。",
+      "rule_role": "manual_review",
+      "annotation_status": "manual_review_required",
+      "annotation_reason": "Rationale is ambiguous or contains both over- and under-triage language.",
+      "development_error_type": "mixed_or_contextual"
+    },
+    {
+      "rule_id": "GEMINI3_L2_007",
+      "target_class": 2,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "(pulse > 120.00) and (consciousness == 0) and (sbp > 90.00)",
+      "rule_zh": "(脉搏 > 120.00) AND (意识 == 0) AND (收缩压 > 90.00)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "识别单纯性严重心动过速。案例显示年轻患者脉搏>120常被低估，虽血压正常，但快速心律失常风险属2级。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L2_008",
+      "target_class": 2,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "(mews_score >= 3.00) and (mews_score <= 5.00) and (consciousness == 0)",
+      "rule_zh": "(MEWS评分 >= 3.00) AND (MEWS评分 <= 5.00) AND (意识 == 0)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "纠正MEWS评分的中段误判。MEWS 3-5分通常对应2级，但若患者清醒，模型倾向于低估，需强制规则修正。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L2_009",
+      "target_class": 2,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "(consciousness == 0) and (spo2 > 94.00) and (sbp < 200.00) and (mews_score <= 3.00)",
+      "rule_zh": "(意识 == 0) AND (血氧饱和度 > 94.00) AND (收缩压 < 200.00) AND (MEWS评分 <= 3.00)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "设定2级患者的“稳定上限”。若患者清醒、氧合良好且MEWS较低，即使高龄或有基础病，也不应判为1级（濒危）。",
+      "blocks_refined_levels": [
+        1
+      ],
+      "rule_role": "stability_guard",
+      "annotation_status": "auto_prelabelled_review_required",
+      "annotation_reason": "Rationale indicates prevention of over-triage; rule must not be executed as a direct acuity assignment.",
+      "development_error_type": "false_positive"
+    },
+    {
+      "rule_id": "GEMINI3_L2_010",
+      "target_class": 2,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "(age > 80.00) and (consciousness == 0) and (pulse > 50.00) and (pulse < 110.00) and (sbp > 100.00)",
+      "rule_zh": "(年龄 > 80.00) AND (意识 == 0) AND (脉搏 > 50.00) AND (脉搏 < 110.00) AND (收缩压 > 100.00)",
+      "rationale_en": "LLM-refined supplementary rule intended to identify urgent Level-2 patterns or add constraints to reduce inappropriate Level-1 assignment.",
+      "rationale_zh": "排除高龄因素导致的过度恐慌。高龄患者若生命体征（心率、血压）尚在代偿范围内且意识清醒，应定为2级而非1级。",
+      "rule_role": "manual_review",
+      "annotation_status": "manual_review_required",
+      "annotation_reason": "Rationale is ambiguous or contains both over- and under-triage language.",
+      "development_error_type": "mixed_or_contextual"
+    },
+    {
+      "rule_id": "GEMINI3_L3_001",
+      "target_class": 3,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((consciousness >= 0.50)) and ((consciousness <= 2.50)) and ((spo2 > 94.00)) and ((sbp > 90.00)) and ((pulse < 110.00))",
+      "rule_zh": "((意识 >= 0.50)) AND ((意识 <= 2.50)) AND ((血氧饱和度 > 94.00)) AND ((收缩压 > 90.00)) AND ((脉搏 < 110.00))",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "针对老年患者虽对声音/疼痛有反应（意识1-2）但循环呼吸稳定的情况。避免因单纯意识改变（非昏迷）被模型过度判定为1级危急。",
+      "blocks_refined_levels": [
+        1,
+        2
+      ],
+      "rule_role": "stability_guard",
+      "annotation_status": "auto_prelabelled_review_required",
+      "annotation_reason": "Rationale indicates prevention of over-triage; rule must not be executed as a direct acuity assignment.",
+      "development_error_type": "false_positive"
+    },
+    {
+      "rule_id": "GEMINI3_L3_002",
+      "target_class": 3,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((sbp > 160.00)) and ((consciousness <= 0.50)) and ((spo2 > 94.00)) and ((pulse < 100.00)) and ((pain_score < 4.00))",
+      "rule_zh": "((收缩压 > 160.00)) AND ((意识 <= 0.50)) AND ((血氧饱和度 > 94.00)) AND ((脉搏 < 100.00)) AND ((疼痛评分 < 4.00))",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "针对单纯性高血压急症（无意识障碍、无缺氧、无剧烈疼痛）。此类患者虽血压高但无休克或器官衰竭迹象，应为3级而非2级。",
+      "rule_role": "manual_review",
+      "annotation_status": "manual_review_required",
+      "annotation_reason": "Rationale is ambiguous or contains both over- and under-triage language.",
+      "development_error_type": "mixed_or_contextual"
+    },
+    {
+      "rule_id": "GEMINI3_L3_003",
+      "target_class": 3,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((temperature > 38.00)) and ((spo2 > 94.00)) and ((sbp > 100.00)) and ((consciousness <= 0.50)) and ((mews_score <= 5.00))",
+      "rule_zh": "((体温 > 38.00)) AND ((血氧饱和度 > 94.00)) AND ((收缩压 > 100.00)) AND ((意识 <= 0.50)) AND ((MEWS评分 <= 5.00))",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "针对发热引起的心率增快（如案例中脉搏132），若患者清醒且氧合良好，通常为感染性发热（3级），而非败血症休克（1/2级）。",
+      "rule_role": "manual_review",
+      "annotation_status": "manual_review_required",
+      "annotation_reason": "Rationale is ambiguous or contains both over- and under-triage language.",
+      "development_error_type": "mixed_or_contextual"
+    },
+    {
+      "rule_id": "GEMINI3_L3_004",
+      "target_class": 3,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((mews_score >= 3.00)) and ((mews_score <= 6.00)) and ((consciousness <= 0.50)) and ((spo2 > 96.00)) and ((respiration <= 24.00))",
+      "rule_zh": "((MEWS评分 >= 3.00)) AND ((MEWS评分 <= 6.00)) AND ((意识 <= 0.50)) AND ((血氧饱和度 > 96.00)) AND ((呼吸 <= 24.00))",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "纠正高MEWS评分导致的误判。若高分仅由年龄或单纯血压/脉搏引起，但患者清醒且呼吸氧合完全正常，应降级为3级。",
+      "rule_role": "manual_review",
+      "annotation_status": "manual_review_required",
+      "annotation_reason": "Rationale is ambiguous or contains both over- and under-triage language.",
+      "development_error_type": "mixed_or_contextual"
+    },
+    {
+      "rule_id": "GEMINI3_L3_005",
+      "target_class": 3,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((sbp >= 90.00)) and ((sbp <= 105.00)) and ((pulse < 100.00)) and ((consciousness <= 1.00)) and ((spo2 > 95.00))",
+      "rule_zh": "((收缩压 >= 90.00)) AND ((收缩压 <= 105.00)) AND ((脉搏 < 100.00)) AND ((意识 <= 1.00)) AND ((血氧饱和度 > 95.00))",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "针对低血压临界值（如案例中SBP 92-97）。若无心动过速或意识丧失，属于相对稳定的低血压状态，不应判为1级休克。",
+      "blocks_refined_levels": [
+        1,
+        2
+      ],
+      "rule_role": "stability_guard",
+      "annotation_status": "auto_prelabelled_review_required",
+      "annotation_reason": "Rationale indicates prevention of over-triage; rule must not be executed as a direct acuity assignment.",
+      "development_error_type": "false_positive"
+    },
+    {
+      "rule_id": "GEMINI3_L3_006",
+      "target_class": 3,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((pain_score >= 2.00)) and ((mews_score <= 1.00)) and ((consciousness <= 0.50)) and ((sbp > 100.00))",
+      "rule_zh": "((疼痛评分 >= 2.00)) AND ((MEWS评分 <= 1.00)) AND ((意识 <= 0.50)) AND ((收缩压 > 100.00))",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "捕捉“生命体征正常但有中度疼痛”的患者。案例显示大量疼痛评分2-3分的患者被误判为4级，中度疼痛需医疗干预，属3级。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L3_007",
+      "target_class": 3,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((pulse > 100.00)) and ((pulse <= 130.00)) and ((mews_score <= 2.00)) and ((spo2 > 94.00)) and ((consciousness <= 0.50))",
+      "rule_zh": "((脉搏 > 100.00)) AND ((脉搏 <= 130.00)) AND ((MEWS评分 <= 2.00)) AND ((血氧饱和度 > 94.00)) AND ((意识 <= 0.50))",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "识别单纯性心动过速。年轻患者（如案例中38岁脉搏103）常因代偿能力强被误判为4级，但心率>100本身即提示潜在风险，应为3级。",
+      "rule_role": "manual_review",
+      "annotation_status": "manual_review_required",
+      "annotation_reason": "Rationale is ambiguous or contains both over- and under-triage language.",
+      "development_error_type": "mixed_or_contextual"
+    },
+    {
+      "rule_id": "GEMINI3_L3_008",
+      "target_class": 3,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((age > 65.00)) and ((mews_score >= 1.00)) and ((mews_score <= 2.00)) and ((spo2 > 93.00)) and ((consciousness <= 0.50))",
+      "rule_zh": "((年龄 > 65.00)) AND ((MEWS评分 >= 1.00)) AND ((MEWS评分 <= 2.00)) AND ((血氧饱和度 > 93.00)) AND ((意识 <= 0.50))",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "提高对老年人的敏感度。老年人即使MEWS仅为1分（轻微异常），其生理储备低，病情变化快，应归为3级而非4级。",
+      "rule_role": "manual_review",
+      "annotation_status": "manual_review_required",
+      "annotation_reason": "Rationale is ambiguous or contains both over- and under-triage language.",
+      "development_error_type": "mixed_or_contextual"
+    },
+    {
+      "rule_id": "GEMINI3_L3_009",
+      "target_class": 3,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((spo2 > 90.00)) and ((spo2 <= 95.00)) and ((respiration <= 22.00)) and ((mews_score <= 2.00)) and ((consciousness <= 0.50))",
+      "rule_zh": "((血氧饱和度 > 90.00)) AND ((血氧饱和度 <= 95.00)) AND ((呼吸 <= 22.00)) AND ((MEWS评分 <= 2.00)) AND ((意识 <= 0.50))",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "捕捉轻度缺氧。SpO2在90-95%之间虽未达到危重标准，但绝对不属于4级（正常），需要吸氧或观察，属于典型的3级指征。",
+      "rescue_strength": "standard",
+      "allowed_anchor_levels": [
+        4
+      ],
+      "rule_role": "rescue_upgrade",
+      "annotation_status": "auto_prelabelled",
+      "annotation_reason": "Rationale indicates correction of under-triage or missed acuity.",
+      "development_error_type": "false_negative"
+    },
+    {
+      "rule_id": "GEMINI3_L3_010",
+      "target_class": 3,
+      "source": "gemini3 LLM-refined rule",
+      "rule": "((sbp > 140.00)) and ((pain_score >= 1.00)) and ((mews_score <= 2.00)) and ((consciousness <= 0.50))",
+      "rule_zh": "((收缩压 > 140.00)) AND ((疼痛评分 >= 1.00)) AND ((MEWS评分 <= 2.00)) AND ((意识 <= 0.50))",
+      "rationale_en": "LLM-refined supplementary rule intended to identify moderate Level-3 patterns or prevent inappropriate escalation or under-recognition.",
+      "rationale_zh": "识别疼痛伴随的血压升高。案例中有大量收缩压140-160伴疼痛被判为4级，这种组合提示机体应激反应，需医疗评估，应为3级。",
+      "rule_role": "manual_review",
+      "annotation_status": "manual_review_required",
+      "annotation_reason": "Rationale is ambiguous or contains both over- and under-triage language.",
+      "development_error_type": "mixed_or_contextual"
+    }
+  ],
+  "annotation_version": "1.0",
+  "annotation_note": "Automatic pre-annotation; rules marked for review require clinical confirmation."
+}

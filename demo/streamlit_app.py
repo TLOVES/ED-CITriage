@@ -30,9 +30,9 @@ model_name = st.sidebar.selectbox(
     ["deepseek_r1", "qwen3", "gpt5", "gemini3"],
 )
 
-cetis_rules = load_rule_file(ROOT / "rules" / "cetis_2020_ci_rules.json")
+cetis_rules = load_rule_file(ROOT / "rules" / "annotated" / "cetis_2020_ci_annotated_rules.json")
 refined_rules = load_rule_file(
-    ROOT / "rules" / "llm_refined" / f"{model_name}_llm_refined_rules.json"
+    ROOT / "rules" / "annotated" / f"{model_name}_llm_refined_annotated_rules.json"
 )
 
 col1, col2, col3 = st.columns(3)
