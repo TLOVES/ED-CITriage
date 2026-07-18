@@ -16,6 +16,4 @@ Reference labels are not required for prediction and do not affect rule matching
 
 The default prediction CSV is concise and contains the patient identifier, optional reference label, final predicted level, urgency score, high-acuity flag, and matched rule information. Intermediate rule-source results are available only through the optional `--debug` flag.
 
-## Retrospective manuscript-testing option
 
-The prediction script also provides `--retrospective-evaluation` for labelled local experiments that reproduce the manuscript testing sequence. The option requires a reference label column, but the public output remains concise and contains only the final prediction and matched-rule explanation. It is not used by the Streamlit interface or prospective prediction path.
