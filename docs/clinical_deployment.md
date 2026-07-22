@@ -1,25 +1,15 @@
-# Clinical deployment guide
+# Clinical deployment considerations
 
-## Intended deployment
+AITriage is a deterministic decision-support rule engine based on objective clinical indicators. Before local deployment, institutions should validate the fixed rule sets against their own patient population, measurement practices, and triage workflow.
 
-The recommended implementation is an offline or hospital-intranet rule engine. LLMs are used only during offline rule refinement. During prediction, the system loads fixed version-controlled JSON rules and applies deterministic matching to objective clinical indicators.
+## Inference policy
 
-## Prediction logic
-
-CETIS-2020-CI objective rules and LLM-refined supplementary rules are evaluated independently. The final triage assignment is the more urgent of the two matched levels. This preserves clear high-acuity decisions from the clinical anchor rules while allowing refined rules to identify additional urgent patterns.
-
-## Input
-
-The required input consists of age, sex, temperature, pulse, respiratory rate, SpO2, consciousness, MEWS score, pain score, systolic blood pressure, and diastolic blood pressure.
-
-## Output
-
-The default output contains the final predicted triage level, urgency score, high-acuity flag, matched rule ID, matched rule expression, and rule source. Intermediate rule-source results are excluded from the default clinical-facing output and are available only for local debugging.
+The deployed engine should use the same anchor-guided integration policy reported in the manuscript. CETIS-2020-CI rules first establish the anchor triage level. Level-1 and Level-2 anchors are terminal. Level-3 and Level-4 anchors may be upgraded only by reviewed supplementary rules that satisfy predefined role, eligibility, and stability constraints. Supplementary rules cannot downgrade an anchor or override a terminal high-acuity assignment. If no eligible upgrade applies, the CETIS anchor is retained.
 
 ## Human oversight
 
-AITriage is intended for clinical decision support. Nurses or physicians should be able to override the recommendation, and override reasons should be logged for audit and safety monitoring.
+AITriage is intended for clinical decision support rather than autonomous triage. Nurses or physicians should be able to override the recommendation, and override reasons should be logged for audit and safety monitoring.
 
-## Safety monitoring
+## Local monitoring
 
-Before real-world use, each site should conduct local validation and monitor missing data, rule-match rates, override rates, under-triage, over-triage, alert fatigue, and performance drift.
+Before real-world use, each site should conduct local validation and monitor missing data, rule-match rates, clinician override rates, high-acuity sensitivity, escalation frequency, alert fatigue, and performance drift.

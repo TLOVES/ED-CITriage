@@ -2,18 +2,9 @@
 
 Objective clinical indicator-based AI triage for emergency patients under resource constraints.
 
-AITriage is a deterministic rule-based emergency triage framework. LLMs are used only during **offline rule refinement**. During prediction, fixed CETIS-2020-CI objective rules and fixed LLM-refined supplementary rules are evaluated locally. The final output is the more urgent matched triage level, together with the rule that supports the assignment.
+AITriage is a deterministic rule-based emergency triage framework. Large language models are used only during offline rule refinement. Patient-level inference uses fixed CETIS-2020-CI objective rules and reviewed LLM-refined supplementary rules; no LLM API call is made during prediction.
 
-The original patient-level clinical datasets are not included because of patient privacy and institutional data-use restrictions. Synthetic example data are provided to demonstrate the complete public workflow.
-
-## Repository contents
-
-- Synthetic example data and an English data dictionary.
-- CETIS-2020-CI objective anchor rules.
-- Final LLM-refined supplementary rules for DeepSeek-r1, Qwen3, GPT-5, and Gemini3.
-- Cleaned scripts for rule development, prediction, performance evaluation, ablation, and reader-study analysis.
-- A local Streamlit demonstration interface.
-- Documentation for prediction, evaluation, and potential local deployment.
+The original patient-level clinical datasets are not included because of patient privacy and institutional data-use restrictions. Synthetic example data are provided to demonstrate the public workflow.
 
 Exact numerical reproduction of the manuscript results requires access to the original institutional clinical datasets under appropriate approval. The public repository supports code-level reproducibility and synthetic-data workflow demonstration.
 
@@ -23,27 +14,31 @@ Exact numerical reproduction of the manuscript results requires access to the or
 conda create -n aitriage python=3.11 -y
 conda activate aitriage
 pip install -r requirements.txt
-export PYTHONPATH=$PWD/src:$PWD
 ```
+
+The project uses a standard `pyproject.toml` package configuration. Manual `PYTHONPATH` modification is not required.
 
 ## Public workflow
 
 | Step | Script | Purpose |
 |---|---|---|
-| 01 | `scripts/01_rule_development_refinement.py` | Offline candidate-rule generation and LLM-based rule refinement using private labelled development data. |
-| 02 | `scripts/02_run_aitriage_prediction.py` | Generate final AITriage predictions from objective clinical indicators. |
+| 01 | `scripts/01_rule_development_refinement.py` | Generate candidate rules and refine them with an LLM using private labelled development data. |
+| 02 | `scripts/02_run_aitriage_prediction.py` | Generate AITriage predictions from objective clinical indicators using reviewed annotated rules. |
 | 03 | `scripts/03_evaluate_predictions.py` | Calculate classification, ordinal, ranking, high-acuity, DCA, AUROC/AUPRC, and bootstrap 95% CI metrics. |
-| 04 | `scripts/04_run_ablation.py` | Run the public component ablation available from the published rule files. |
+| 04 | `scripts/04_run_ablation.py` | Compare CETIS-only, refined-rule-only, and integrated rule configurations. |
 | 05 | `scripts/05_reader_study_statistics.py` | Analyze local de-identified nurse reader-study files. |
 
-## run AITriage prediction
+## Run AITriage prediction
 
 ```bash
-python scripts/02_run_aitriage_prediction.py --input data/example_input.csv --cetis-rules rules/cetis_2020_ci_rules.json --refined-rules rules/llm_refined/deepseek_r1_llm_refined_rules.json --output outputs/example_predictions.csv
+python scripts/02_run_aitriage_prediction.py \
+  --input data/example_input.csv \
+  --cetis-rules rules/annotated/cetis_2020_ci_annotated_rules.json \
+  --refined-rules rules/annotated/deepseek_r1_llm_refined_annotated_rules.json \
+  --output outputs/example_predictions.csv
 ```
 
-
-The default output is concise:
+The default output contains:
 
 - `patient_id`
 - `reference_triage_level`, when available
@@ -54,16 +49,22 @@ The default output is concise:
 - `matched_rule`
 - `matched_rule_source`
 
-Use `--debug` only for local troubleshooting when intermediate rule-source matches are needed. Use `--include-input-columns` to retain all standardized input features in the output.
+Use `--debug` only for local troubleshooting when the initial CETIS anchor match is needed. Use `--include-input-columns` to retain all standardized input features.
 
-
-## evaluate completed predictions
+## Evaluate completed predictions
 
 ```bash
-python scripts/03_evaluate_predictions.py --input outputs/example_predictions.csv --output-xlsx outputs/example_evaluation.xlsx --output-dca-png outputs/example_dca.png --true-col reference_triage_level --pred-col predicted_triage_level --score-col urgency_score --n-bootstrap 1000
+python scripts/03_evaluate_predictions.py \
+  --input outputs/example_predictions.csv \
+  --output-xlsx outputs/example_evaluation.xlsx \
+  --output-dca-png outputs/example_dca.png \
+  --true-col reference_triage_level \
+  --pred-col predicted_triage_level \
+  --score-col urgency_score \
+  --n-bootstrap 1000
 ```
 
-The evaluation script is separate from prediction. It uses reference labels only after predictions have been generated.
+Evaluation is separate from prediction. Reference labels are used only after predictions have been generated.
 
 ## Local interactive demo
 
@@ -71,14 +72,12 @@ The evaluation script is separate from prediction. It uses reference labels only
 streamlit run demo/streamlit_app.py
 ```
 
-The demo accepts objective clinical indicators and returns the final predicted triage level, urgency score, high-acuity flag, and matched rule. It runs locally and does not call an LLM during prediction.
+The demo returns the final predicted triage level, urgency score, high-acuity flag, and matched rule. It loads the reviewed annotated rule files, runs locally, and does not call an LLM during inference.
 
-## Example outputs
+## Example and validation outputs
 
-The folder `examples/demo_outputs/` contains a concise prediction CSV, an evaluation workbook, and a DCA plot generated from synthetic labelled example data using the retrospective evaluation option. These files demonstrate output format only and should not be interpreted as clinical performance evidence.
+The folder `examples/outputs/` contains a concise prediction CSV, an evaluation workbook, and a DCA plot generated from synthetic labelled data. These files demonstrate the executable workflow and output format only; they should not be interpreted as clinical performance evidence.
 
 ## Data availability
 
-The original patient-level data are not publicly redistributed. Synthetic data are provided in `data/example_input.csv`. 
-
-
+The original patient-level data are not publicly redistributed. Synthetic data are provided in `data/example_input.csv`.

@@ -1,9 +1,19 @@
-# Example outputs
+# Demo and example outputs
 
-This folder contains outputs generated from the synthetic `data/example_input.csv` file. The files demonstrate the expected public output format and are not patient data or evidence of clinical performance.
+Run the local interface from the repository root after installation:
 
-- `demo_outputs/example_predictions.csv`: concise patient-level predictions and matched-rule explanations.
-- `demo_outputs/example_evaluation.xlsx`: classification, ordinal, ranking, high-acuity, and DCA tables.
-- `demo_outputs/example_dca.png`: example decision-curve plot.
+```bash
+streamlit run demo/streamlit_app.py
+```
 
-The included synthetic example files were generated with the labelled retrospective evaluation option. Intermediate rule-source results are intentionally excluded from the public output.
+The demo loads the reviewed annotated CETIS and LLM-refined rule files. Its core prediction workflow is the same as `scripts/02_run_aitriage_prediction.py`.
+
+Static files generated from the synthetic `data/example_input.csv` dataset are stored in `examples/outputs/`:
+
+- `example_predictions.csv`: concise patient-level predictions and matched-rule explanations.
+- `example_evaluation.xlsx`: classification, ordinal, ranking, high-acuity, and DCA tables.
+- `example_dca.png`: example decision-curve plot.
+
+Rerun records are stored in `validation_outputs/`, including the default demo inputs for all four rule sets and batch predictions on the 16 synthetic examples.
+
+These files demonstrate output format only. They are not patient data or evidence of clinical performance.

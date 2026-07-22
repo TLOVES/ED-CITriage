@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.aitriage.metrics import evaluate_prediction_dataframe
-from src.aitriage.rule_engine import run_aitriage_prediction, run_rule_inference
+from aitriage.metrics import evaluate_prediction_dataframe
+from aitriage.rule_engine import run_aitriage_prediction, run_rule_inference
 
 
 def parse_args() -> argparse.Namespace:

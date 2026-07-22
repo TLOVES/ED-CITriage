@@ -1,14 +1,21 @@
 """Deterministic rule engine for AITriage.
 
-AITriage combines two fixed rule sources during inference:
+The manuscript-facing inference policy is an acuity-prioritized, anchor-guided
+sequential integration strategy:
 
-1. CETIS-2020-CI objective rules provide the clinical anchor.
-2. LLM-refined rules supplement patterns that are not fully captured by the
-   objective anchor rules.
+1. CETIS-2020-CI objective rules are evaluated first to establish an anchor
+   triage level.
+2. CETIS Level-1 and Level-2 matches are terminal and cannot be downgraded or
+   replaced by supplementary rules.
+3. CETIS Level-3 and Level-4 matches are provisional. Only pre-reviewed
+   LLM-refined rules with an eligible role may modify these assignments.
+4. Contextual overrides are evaluated first, followed by stability guards and
+   rescue-upgrade rules. Rescue rules may increase acuity only; they may never
+   lower the CETIS anchor level.
+5. If no eligible supplementary rule applies, the CETIS anchor is retained.
 
-Each rule source is evaluated independently. The final prediction is the more
-urgent of the two rule-based assignments, where Level 1 is the highest acuity.
-Reference triage labels are never used to assign predictions.
+LLMs are not called during inference, and reference triage labels are never used
+to assign predictions.
 """
 
 from __future__ import annotations
@@ -27,72 +34,82 @@ _ALLOWED_PATTERN = re.compile(r"^[A-Za-z0-9_\s\.\(\)<>!=&|+\-*/]+$")
 
 def translate_feature_names(expr: str) -> str:
     """Translate original Chinese feature names in a rule expression to English aliases."""
-    out = str(expr)
-    for zh, en in sorted(COLUMN_ALIASES.items(), key=lambda x: len(x[0]), reverse=True):
-        out = out.replace(zh, en)
-    return out
+    output = str(expr)
+    for chinese_name, english_name in sorted(
+        COLUMN_ALIASES.items(), key=lambda item: len(item[0]), reverse=True
+    ):
+        output = output.replace(chinese_name, english_name)
+    return output
 
 
 def normalize_rule_expression(expr: str) -> str:
     """Normalize a rule expression to a restricted Python expression."""
     if expr is None:
         return ""
-    s = translate_feature_names(str(expr).strip())
-    s = s.replace("（", "(").replace("）", ")")
-    s = s.replace("≤", "<=").replace("≥", ">=").replace("＝", "=")
-    s = re.sub(r"\bAND\b", "and", s, flags=re.IGNORECASE)
-    s = re.sub(r"\bOR\b", "or", s, flags=re.IGNORECASE)
-    s = s.replace("&", " and ").replace("|", " or ")
-    s = re.sub(r"(?<![<>=!])=(?!=)", "==", s)
-    s = re.sub(r"\s+", " ", s).strip()
-    return s
+    normalized = translate_feature_names(str(expr).strip())
+    normalized = normalized.replace("（", "(").replace("）", ")")
+    normalized = normalized.replace("≤", "<=").replace("≥", ">=").replace("＝", "=")
+    normalized = re.sub(r"\bAND\b", "and", normalized, flags=re.IGNORECASE)
+    normalized = re.sub(r"\bOR\b", "or", normalized, flags=re.IGNORECASE)
+    normalized = normalized.replace("&", " and ").replace("|", " or ")
+    normalized = re.sub(r"(?<![<>=!])=(?!=)", "==", normalized)
+    return re.sub(r"\s+", " ", normalized).strip()
 
 
 def load_rule_file(path: str | Path) -> List[Dict]:
     """Load rules from a list-style or wrapped JSON rule file."""
-    with open(path, "r", encoding="utf-8") as f:
-        obj = json.load(f)
-    if isinstance(obj, list):
-        rules = obj
-    elif isinstance(obj, dict) and isinstance(obj.get("rules"), list):
-        rules = obj["rules"]
-    elif isinstance(obj, dict) and isinstance(obj.get("refined_rules"), list):
-        rules = obj["refined_rules"]
+    path = Path(path)
+    with path.open("r", encoding="utf-8") as file:
+        rule_object = json.load(file)
+
+    if isinstance(rule_object, list):
+        rules = rule_object
+    elif isinstance(rule_object, dict) and isinstance(rule_object.get("rules"), list):
+        rules = rule_object["rules"]
+    elif isinstance(rule_object, dict) and isinstance(rule_object.get("refined_rules"), list):
+        rules = rule_object["refined_rules"]
     else:
         raise ValueError(f"Unsupported rule-file format: {path}")
 
-    normalized: List[Dict] = []
-    stem = Path(path).stem.upper().replace("-", "_")
-    for i, item in enumerate(rules, start=1):
+    normalized_rules: List[Dict] = []
+    file_stem = path.stem.upper().replace("-", "_")
+    for rule_index, item in enumerate(rules, start=1):
         rule = dict(item)
-        rule.setdefault("rule_id", f"{stem}_{i:03d}")
+        if "target_class" not in rule and "level" in rule:
+            rule["target_class"] = rule["level"]
+        if "target_class" not in rule:
+            raise ValueError(f"Rule {rule_index} in {path} has no target_class or level.")
+        rule.setdefault("rule_id", f"{file_stem}_{rule_index:03d}")
         rule["target_class"] = int(float(rule["target_class"]))
-        raw_rule = rule.get("rule", "")
-        rule.setdefault("rule_original", raw_rule)
-        rule["rule"] = normalize_rule_expression(raw_rule)
-        rule["_order"] = i
-        normalized.append(rule)
-    return normalized
+        original_expression = rule.get("rule", "")
+        rule.setdefault("rule_original", original_expression)
+        rule["rule"] = normalize_rule_expression(original_expression)
+        rule["_order"] = rule_index
+        normalized_rules.append(rule)
+    return normalized_rules
 
 
 def load_rules(rule_paths: Iterable[str | Path]) -> List[Dict]:
     """Load and concatenate multiple rule files."""
-    output: List[Dict] = []
+    combined_rules: List[Dict] = []
     for path in rule_paths:
         if path:
-            output.extend(load_rule_file(path))
-    return output
+            combined_rules.extend(load_rule_file(path))
+    return combined_rules
 
 
 def _safe_eval_rule(expr: str, row: pd.Series) -> bool:
     """Evaluate one version-controlled rule against one patient row."""
-    expr = normalize_rule_expression(expr)
-    if not expr:
+    normalized = normalize_rule_expression(expr)
+    if not normalized:
         return False
-    if not _ALLOWED_PATTERN.match(expr):
-        raise ValueError(f"Unsafe or unsupported characters in rule expression: {expr}")
-    local_vars = {key: row.get(key) for key in row.index}
-    return bool(eval(expr, {"__builtins__": {}}, local_vars))
+    if not _ALLOWED_PATTERN.fullmatch(normalized):
+        raise ValueError(f"Unsafe or unsupported characters in rule expression: {normalized}")
+    local_variables = {column: row.get(column) for column in row.index}
+    try:
+        return bool(eval(normalized, {"__builtins__": {}}, local_variables))
+    except (NameError, TypeError, ValueError) as exc:
+        raise ValueError(f"Could not evaluate rule expression '{normalized}': {exc}") from exc
 
 
 def first_matching_rule(
@@ -100,21 +117,20 @@ def first_matching_rule(
     rules: List[Dict],
     classes: Iterable[int] = (1, 2, 3, 4),
 ) -> Optional[Dict]:
-    """Return the first rule matched under acuity-prioritized ordering.
-
-    Lower numeric triage levels are evaluated first. Within the same level, the
-    original order in the JSON file is preserved.
-    """
-    class_order = sorted(int(level) for level in classes)
+    """Return the first rule matched under acuity-prioritized ordering."""
+    class_order = sorted({int(level) for level in classes})
+    allowed_levels = set(class_order)
     ordered_rules = sorted(
-        rules,
-        key=lambda rule: (
-            class_order.index(int(rule["target_class"])),
-            int(rule.get("_order", 0)),
+        enumerate(rules),
+        key=lambda pair: (
+            class_order.index(int(pair[1]["target_class"]))
+            if int(pair[1]["target_class"]) in allowed_levels
+            else len(class_order),
+            pair[0],
         ),
     )
-    for rule in ordered_rules:
-        if int(rule["target_class"]) not in class_order:
+    for _, rule in ordered_rules:
+        if int(rule["target_class"]) not in allowed_levels:
             continue
         if _safe_eval_rule(rule.get("rule", ""), row):
             return rule
@@ -127,8 +143,19 @@ def _prediction_from_rule(rule: Optional[Dict]) -> Optional[Dict]:
     return {
         "predicted_triage_level": int(rule["target_class"]),
         "matched_rule_id": rule.get("rule_id", ""),
-        "matched_rule": rule.get("rule", ""),
+        "matched_rule": rule.get("rule_original", rule.get("rule", "")),
         "matched_rule_source": rule.get("source", ""),
+        "matched_rule_role": rule.get("rule_role", ""),
+    }
+
+
+def _default_prediction(default_class: int) -> Dict:
+    return {
+        "predicted_triage_level": int(default_class),
+        "matched_rule_id": "NO_RULE_MATCHED",
+        "matched_rule": "",
+        "matched_rule_source": "default_class",
+        "matched_rule_role": "default",
     }
 
 
@@ -139,31 +166,25 @@ def predict_one_patient(
     default_class: int = 4,
 ) -> Dict:
     """Assign one triage level from a single rule collection."""
-    matched = _prediction_from_rule(first_matching_rule(row, rules, classes))
-    if matched is not None:
-        return matched
-    return {
-        "predicted_triage_level": int(default_class),
-        "matched_rule_id": "NO_RULE_MATCHED",
-        "matched_rule": "",
-        "matched_rule_source": "default_class",
-    }
+    prediction = _prediction_from_rule(first_matching_rule(row, rules, classes))
+    return prediction if prediction is not None else _default_prediction(default_class)
 
 
-def _matches_with_role(row: pd.Series, rules: List[Dict], role: str) -> List[Dict]:
-    """Return matching rules for one annotated role in acuity-priority order."""
-    selected = [r for r in rules if r.get("rule_role") == role]
-    selected = sorted(selected, key=lambda r: (int(r["target_class"]), int(r.get("_order", 0))))
-    return [r for r in selected if _safe_eval_rule(r.get("rule", ""), row)]
+def _matching_rules_with_role(row: pd.Series, rules: List[Dict], role: str) -> List[Dict]:
+    """Return matching rules for one reviewed role in acuity-priority order."""
+    selected_rules = [rule for rule in rules if rule.get("rule_role") == role]
+    selected_rules = sorted(
+        selected_rules,
+        key=lambda rule: (int(rule["target_class"]), int(rule.get("_order", 0))),
+    )
+    return [
+        rule for rule in selected_rules
+        if _safe_eval_rule(rule.get("rule", ""), row)
+    ]
 
 
 def _context_gate_is_satisfied(row: pd.Series, gate: str) -> bool:
-    """Evaluate an objective gate used by explicitly reviewed contextual rules.
-
-    These gates are independent of reference labels. They are intentionally
-    conservative and are included to reproduce the reviewed synthetic example
-    behavior while keeping the public inference path label-free.
-    """
+    """Evaluate an objective eligibility gate for a reviewed contextual rule."""
     if gate == "consciousness_abnormality_gate":
         return float(row.get("consciousness", 0)) >= 1
     if gate == "residual_abnormality_gate":
@@ -186,57 +207,65 @@ def _context_gate_is_satisfied(row: pd.Series, gate: str) -> bool:
     return False
 
 
-def _annotated_prediction(row: pd.Series, cetis_rules: List[Dict], refined_rules: List[Dict],
-                          classes: Iterable[int], default_class: int) -> Dict:
-    """Apply the label-free anchor/upgrade/guard integration policy.
+def _anchor_guided_prediction(
+    row: pd.Series,
+    cetis_rules: List[Dict],
+    refined_rules: List[Dict],
+    classes: Iterable[int],
+    default_class: int,
+) -> Dict:
+    """Apply the clinically constrained anchor/guard/rescue integration policy.
 
-    Policy:
-    - CETIS Level 1 and Level 2 anchors are terminal.
-    - CETIS Level 3 and Level 4 assignments are provisional.
-    - Contextual overrides require an explicit objective gate.
-    - Rescue rules may only increase acuity. From a Level-3 anchor, automatic
-      rescue is limited to one level (Level 2); from Level 4, Levels 1-3 are
-      eligible.
-    - Stability guards prevent inappropriate refined-rule escalation and never
-      lower the CETIS anchor assignment.
+    Terminal high-acuity CETIS anchors are retained. Provisional Level-3/4
+    anchors may be modified only by pre-reviewed supplementary roles. Stability
+    guards block standard upgrades to specified levels. A rule explicitly marked
+    ``rescue_strength='strong'`` may proceed despite a general stability guard,
+    reflecting its stricter multi-parameter rescue condition.
     """
     cetis_rule = first_matching_rule(row, cetis_rules, classes)
-    cetis_match = _prediction_from_rule(cetis_rule)
-    base_level = int(cetis_match["predicted_triage_level"]) if cetis_match else int(default_class)
+    cetis_prediction = _prediction_from_rule(cetis_rule)
+    base_level = (
+        int(cetis_prediction["predicted_triage_level"])
+        if cetis_prediction is not None
+        else int(default_class)
+    )
 
     if cetis_rule is not None and cetis_rule.get("anchor_policy") == "terminal":
-        return cetis_match
+        return cetis_prediction
 
-    # Explicitly reviewed contextual overrides take precedence over automatic
-    # guard/rescue logic, but only when their label-free objective gate is met.
-    for rule in _matches_with_role(row, refined_rules, "contextual_override"):
-        allowed = [int(x) for x in rule.get("allowed_anchor_levels", [])]
-        if base_level in allowed and _context_gate_is_satisfied(row, rule.get("context_gate", "")):
+    for rule in _matching_rules_with_role(row, refined_rules, "contextual_override"):
+        allowed_anchor_levels = {
+            int(level) for level in rule.get("allowed_anchor_levels", [])
+        }
+        if (
+            base_level in allowed_anchor_levels
+            and _context_gate_is_satisfied(row, rule.get("context_gate", ""))
+        ):
             return _prediction_from_rule(rule)
 
-    blocked_levels = set()
-    for rule in _matches_with_role(row, refined_rules, "stability_guard"):
-        blocked_levels.update(int(x) for x in rule.get("blocks_refined_levels", []))
+    blocked_refined_levels: set[int] = set()
+    for rule in _matching_rules_with_role(row, refined_rules, "stability_guard"):
+        blocked_refined_levels.update(
+            int(level) for level in rule.get("blocks_refined_levels", [])
+        )
 
-    rescue_matches = _matches_with_role(row, refined_rules, "rescue_upgrade")
-    for rule in rescue_matches:
-        target = int(rule["target_class"])
-        allowed = [int(x) for x in rule.get("allowed_anchor_levels", [])]
-        if target >= base_level or base_level not in allowed:
+    for rule in _matching_rules_with_role(row, refined_rules, "rescue_upgrade"):
+        target_level = int(rule["target_class"])
+        allowed_anchor_levels = {
+            int(level) for level in rule.get("allowed_anchor_levels", [])
+        }
+        if target_level >= base_level or base_level not in allowed_anchor_levels:
             continue
-        # A provisional Level-3 anchor may be upgraded by one level only.
-        if base_level == 3 and target != 2:
+        if base_level == 3 and target_level != 2:
+            continue
+        if (
+            target_level in blocked_refined_levels
+            and rule.get("rescue_strength") != "strong"
+        ):
             continue
         return _prediction_from_rule(rule)
 
-    if cetis_match is not None:
-        return cetis_match
-    return {
-        "predicted_triage_level": int(default_class),
-        "matched_rule_id": "NO_RULE_MATCHED",
-        "matched_rule": "",
-        "matched_rule_source": "default_class",
-    }
+    return cetis_prediction if cetis_prediction is not None else _default_prediction(default_class)
 
 
 def predict_aitriage_patient(
@@ -247,40 +276,38 @@ def predict_aitriage_patient(
     default_class: int = 4,
     include_debug: bool = False,
 ) -> Dict:
-    """Generate one deterministic label-free AITriage prediction.
+    """Generate one label-free AITriage prediction using reviewed rule roles."""
+    result = _anchor_guided_prediction(
+        row,
+        cetis_rules=cetis_rules,
+        refined_rules=refined_rules,
+        classes=classes,
+        default_class=default_class,
+    )
 
-    Reference labels are not accepted by this function. CETIS anchor rules,
-    refined rescue upgrades, stability guards, and explicitly reviewed
-    contextual overrides are integrated using fixed metadata stored in the
-    annotated rule files.
-    """
-    final = _annotated_prediction(row, cetis_rules, refined_rules, classes, default_class)
-    result = dict(final)
     if include_debug:
         cetis_match = _prediction_from_rule(first_matching_rule(row, cetis_rules, classes))
         result["anchor_predicted_level"] = (
-            cetis_match["predicted_triage_level"] if cetis_match is not None else pd.NA
+            cetis_match["predicted_triage_level"] if cetis_match else pd.NA
         )
-        result["anchor_matched_rule_id"] = (
-            cetis_match["matched_rule_id"] if cetis_match is not None else ""
-        )
+        result["anchor_matched_rule_id"] = cetis_match["matched_rule_id"] if cetis_match else ""
     return result
 
 
 def add_urgency_scores(
-    df: pd.DataFrame,
+    dataframe: pd.DataFrame,
     classes: Iterable[int] = (1, 2, 3, 4),
     high_acuity_levels: Iterable[int] = (1, 2),
     pred_col: str = "predicted_triage_level",
 ) -> pd.DataFrame:
     """Add ordinal urgency and high-acuity scores derived from predicted levels."""
-    output = df.copy()
+    output = dataframe.copy()
     levels = [int(level) for level in classes]
-    min_level, max_level = min(levels), max(levels)
-    denominator = max_level - min_level
+    minimum_level, maximum_level = min(levels), max(levels)
+    denominator = maximum_level - minimum_level
     predicted = pd.to_numeric(output[pred_col], errors="coerce")
     output["urgency_score"] = (
-        (max_level - predicted) / denominator if denominator > 0 else 0.0
+        (maximum_level - predicted) / denominator if denominator > 0 else 0.0
     )
     output["high_acuity_flag"] = predicted.isin(
         [int(level) for level in high_acuity_levels]
@@ -288,12 +315,16 @@ def add_urgency_scores(
     return output
 
 
-def _select_public_output_columns(df: pd.DataFrame, include_input: bool, include_debug: bool) -> pd.DataFrame:
+def _select_public_output_columns(
+    dataframe: pd.DataFrame,
+    include_input: bool,
+    include_debug: bool,
+) -> pd.DataFrame:
     """Return a concise public output while preserving optional trace columns."""
     if include_input:
-        return df
+        return dataframe
 
-    preferred = [
+    preferred_columns = [
         "patient_id",
         "reference_triage_level",
         "predicted_triage_level",
@@ -304,11 +335,13 @@ def _select_public_output_columns(df: pd.DataFrame, include_input: bool, include
         "matched_rule_source",
     ]
     if include_debug:
-        preferred.extend([
+        preferred_columns.extend([
             "anchor_predicted_level",
             "anchor_matched_rule_id",
         ])
-    return df[[column for column in preferred if column in df.columns]].copy()
+    return dataframe[
+        [column for column in preferred_columns if column in dataframe.columns]
+    ].copy()
 
 
 def run_aitriage_prediction(
@@ -322,7 +355,7 @@ def run_aitriage_prediction(
     include_debug: bool = False,
     include_input: bool = False,
 ) -> pd.DataFrame:
-    """Run the complete AITriage prediction workflow on a CSV file."""
+    """Run the complete manuscript-facing AITriage prediction workflow."""
     data = preprocess_features(pd.read_csv(input_csv))
     validate_required_features(data)
     cetis_rules = load_rule_file(cetis_rule_path)
@@ -346,8 +379,9 @@ def run_aitriage_prediction(
         high_acuity_levels=high_acuity_levels,
     )
     public_output = _select_public_output_columns(combined, include_input, include_debug)
-    Path(output_csv).parent.mkdir(parents=True, exist_ok=True)
-    public_output.to_csv(output_csv, index=False, encoding="utf-8-sig")
+    output_path = Path(output_csv)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    public_output.to_csv(output_path, index=False, encoding="utf-8-sig")
     return public_output
 
 
@@ -359,11 +393,7 @@ def run_rule_inference(
     default_class: int = 4,
     high_acuity_levels: Iterable[int] = (1, 2),
 ) -> pd.DataFrame:
-    """Run inference from one concatenated rule collection.
-
-    This compatibility function is retained for component-level ablation. The
-    main AITriage prediction entry point is :func:`run_aitriage_prediction`.
-    """
+    """Run simple acuity-prioritized inference for component-level ablation."""
     data = preprocess_features(pd.read_csv(input_csv))
     validate_required_features(data)
     rules = load_rules(rule_paths)
@@ -372,7 +402,12 @@ def run_rule_inference(
         for _, row in data.iterrows()
     ]
     combined = pd.concat([data.reset_index(drop=True), pd.DataFrame(prediction_rows)], axis=1)
-    combined = add_urgency_scores(combined, classes=classes, high_acuity_levels=high_acuity_levels)
-    Path(output_csv).parent.mkdir(parents=True, exist_ok=True)
-    combined.to_csv(output_csv, index=False, encoding="utf-8-sig")
+    combined = add_urgency_scores(
+        combined,
+        classes=classes,
+        high_acuity_levels=high_acuity_levels,
+    )
+    output_path = Path(output_csv)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    combined.to_csv(output_path, index=False, encoding="utf-8-sig")
     return combined

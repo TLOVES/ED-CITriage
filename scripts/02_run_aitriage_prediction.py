@@ -1,10 +1,11 @@
 #!/usr/bin/env python
 """Run AITriage prediction and export a concise, auditable result file.
 
-The script applies the annotated AITriage rule policy. CETIS-2020-CI rules provide
-the objective clinical anchor, and LLM-refined rules provide supplementary
-corrections according to predefined rule roles. Reference labels are preserved
-only for evaluation and never affect prediction.
+The script applies the clinically constrained, anchor-guided integration policy.
+CETIS-2020-CI rules establish the anchor level. Reviewed LLM-refined rules may
+supplement provisional Level-3/4 assignments through contextual overrides,
+stability guards, and rescue upgrades. Reference labels are preserved only for
+evaluation and never affect prediction.
 """
 
 from __future__ import annotations
@@ -12,22 +13,30 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from src.aitriage.rule_engine import run_aitriage_prediction
+from aitriage.rule_engine import run_aitriage_prediction
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run deterministic AITriage prediction.")
     parser.add_argument("--input", required=True, help="Input CSV with objective clinical indicators.")
     parser.add_argument("--output", required=True, help="Output CSV with final AITriage predictions.")
-    parser.add_argument("--cetis-rules", default="rules/annotated/cetis_2020_ci_annotated_rules.json")
-    parser.add_argument("--refined-rules", default="rules/annotated/deepseek_r1_llm_refined_annotated_rules.json", help="Annotated LLM-refined supplementary rule JSON.")
+    parser.add_argument(
+        "--cetis-rules",
+        default="rules/annotated/cetis_2020_ci_annotated_rules.json",
+        help="Reviewed CETIS anchor-rule JSON.",
+    )
+    parser.add_argument(
+        "--refined-rules",
+        default="rules/annotated/deepseek_r1_llm_refined_annotated_rules.json",
+        help="Reviewed LLM-refined supplementary-rule JSON.",
+    )
     parser.add_argument("--classes", nargs="+", type=int, default=[1, 2, 3, 4])
     parser.add_argument("--high-acuity-levels", nargs="+", type=int, default=[1, 2])
     parser.add_argument("--default-class", type=int, default=4)
     parser.add_argument(
         "--debug",
         action="store_true",
-        help="Include intermediate CETIS and refined-rule matches for local debugging.",
+        help="Include the initial CETIS anchor match for local troubleshooting.",
     )
     parser.add_argument(
         "--include-input-columns",

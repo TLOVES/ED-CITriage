@@ -14,8 +14,8 @@ used during local clinical inference. Independent validation should use the fixe
 rule set with scripts/02_run_aitriage_prediction.py and then evaluate completed predictions with
 scripts/03_evaluate_predictions.py.
 
-The repository now includes the legacy-compatible helper package named
-"function" (Functions.py, RuleFunctions.py, ModelFunctions.py, RuleLoader.py).
+Offline development helpers are provided under ``aitriage.development`` and
+are installed with the main package.
 """
 
 from __future__ import annotations
@@ -30,13 +30,13 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 
-import function.Functions as fun
-import function.RuleFunctions as rfun
-import function.ModelFunctions as mfun
-from function.RuleLoader import RuleLoader
+from aitriage.development import functions as development_utils
+from aitriage.development import model_functions as llm_rule_utils
+from aitriage.development import rule_functions as candidate_rule_utils
+from aitriage.development.rule_loader import RuleLoader
 
 
-DEFAULT_FEATURE_COLS = [
+DEFAULT_FEATURE_COLUMNS = [
     "年龄", "性别", "体温", "脉搏", "呼吸", "血氧饱和度", "意识",
     "MEWS评分", "疼痛评分", "收缩压", "舒张压",
 ]
@@ -47,7 +47,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--data", required=True, help="Rule-development CSV file.")
     parser.add_argument("--output-dir", required=True, help="Output directory for experiments.")
     parser.add_argument("--label-col", default="预检分级")
-    parser.add_argument("--feature-cols", nargs="+", default=DEFAULT_FEATURE_COLS)
+    parser.add_argument("--feature-cols", nargs="+", default=DEFAULT_FEATURE_COLUMNS)
     parser.add_argument("--n-experiments", type=int, default=50)
     parser.add_argument("--random-seed", type=int, default=42)
     parser.add_argument("--rf-n-estimators", type=int, default=100)
@@ -103,9 +103,10 @@ def run_one_experiment(args: argparse.Namespace, experiment_id: int, random_seed
     exp_dir.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_csv(args.data)
-    df = fun.feature_engineering(df)
+    df = development_utils.feature_engineering(df)
+    df[args.label_col] = development_utils.normalize_triage_labels(df[args.label_col])
 
-    X_train, X_val, X_test, y_train, y_val, y_test = fun.split_and_combine_data(
+    X_train, X_val, X_test, y_train, y_val, y_test = development_utils.split_and_combine_data(
         df, args.label_col, args.feature_cols, random_state=random_seed
     )
 
@@ -115,12 +116,12 @@ def run_one_experiment(args: argparse.Namespace, experiment_id: int, random_seed
         random_state=random_seed,
         n_jobs=-1,
     )
-    rf_val_acc, rf_test_acc, _, _ = fun.train_and_evaluate(
+    rf_val_acc, rf_test_acc, _, _ = development_utils.train_and_evaluate(
         rf_model, X_train, X_val, X_test, y_train, y_val, y_test
     )
     print(f"Random Forest validation accuracy: {rf_val_acc:.4f}; development-test accuracy: {rf_test_acc:.4f}")
 
-    miscases_by_true_label = fun.collect_misclassified_cases(
+    miscases_by_true_label = development_utils.collect_misclassified_cases(
         model=rf_model,
         X_val=X_val,
         y_val=y_val,
@@ -139,8 +140,7 @@ def run_one_experiment(args: argparse.Namespace, experiment_id: int, random_seed
     pd.concat([X_val, y_val], axis=1).to_csv(data_dir / "validation_data.csv", index=False, encoding="utf-8-sig")
     pd.concat([X_test, y_test], axis=1).to_csv(data_dir / "development_test_data.csv", index=False, encoding="utf-8-sig")
 
-    rf_model.fit(X_train, y_train)
-    initial_rules = fun.extract_rules(rf_model, args.feature_cols)
+    initial_rules = development_utils.extract_rules(rf_model, args.feature_cols)
     rules_dir = exp_dir / "initial_rules"
     rules_dir.mkdir(exist_ok=True)
     for level in [1, 2, 3, 4]:
@@ -148,18 +148,23 @@ def run_one_experiment(args: argparse.Namespace, experiment_id: int, random_seed
         level_rules.sort(key=lambda r: r.get("confidence", 0), reverse=True)
         with open(rules_dir / f"rules_level_{level}.json", "w", encoding="utf-8") as f:
             json.dump({"level": level, "count": len(level_rules), "rules": level_rules}, f, ensure_ascii=False, indent=2)
-    rfun.extract_rules(str(rules_dir))
+    candidate_rule_utils.extract_rules(str(rules_dir))
 
     refined_rules_dir = exp_dir / "refined_rules"
     refined_rules_dir.mkdir(exist_ok=True)
     for level in [1, 2, 3]:
         print(f"Refining Level {level} rules...")
-        error_cases = pd.read_csv(mis_dir / f"misclassified_true_{level}.csv")
+        error_path = mis_dir / f"misclassified_true_{level}.csv"
+        error_cases = (
+            pd.read_csv(error_path)
+            if error_path.exists()
+            else pd.DataFrame(columns=[*args.feature_cols, "true_level", "predicted_level"])
+        )
         with open(rules_dir / f"rules_candidate_level_{level}.json", "r", encoding="utf-8") as f:
             candidate_rules = json.load(f)["rules"]
-        prompt = mfun.build_enhanced_prompt(candidate_rules, error_cases, args.feature_cols, level)
+        prompt = llm_rule_utils.build_enhanced_prompt(candidate_rules, error_cases, args.feature_cols, level)
         llm_output = call_llm(prompt, args.temperature, args.top_p, args.max_retries)
-        refined_rules = mfun.parse_llm_output(llm_output)
+        refined_rules = llm_rule_utils.parse_llm_output(llm_output)
         with open(refined_rules_dir / f"level_{level}_refined_rules.json", "w", encoding="utf-8") as f:
             json.dump({"category": level, "refined_rules": refined_rules, "llm_output": llm_output}, f, ensure_ascii=False, indent=2)
 
